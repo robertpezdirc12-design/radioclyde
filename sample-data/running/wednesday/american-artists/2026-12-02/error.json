@@ -1,0 +1,3 @@
+{
+  "message": "Could not deterministically resolve a selection from the \"## Track Selection\" section. Add at least one explicit line, e.g. \"- genre: Pop/Rock\", \"- artist: Elvis Presley\", \"- decade: 1980\", \"- artists: Name One, Name Two\" or \"- smart block: <name from config.smartBlocks>\" (free themes like \"female vocalists\" need the explicit artist list -- there is no model here to expand them)."
+}
