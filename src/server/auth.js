@@ -54,7 +54,12 @@ export function publicWritePathsConfigured() {
 
 function matchesPathList(list, url) {
   const path = (url ?? '').split('?')[0] || '/';
-  return list.some((p) => path === p || path.startsWith(p.endsWith('/') ? p : `${p}/`));
+  // "/" as an exact-match entry only ever means the root document. Without
+  // this branch a literal "/" prefix would match EVERY path (path.startsWith
+  // ("/") is always true), i.e. one nav entry in publicPaths would silently
+  // publish the whole site -- including the studio. Every other entry keeps
+  // the documented prefix semantics.
+  return list.some((p) => (p === '/' ? path === '/' : path === p || path.startsWith(p.endsWith('/') ? p : `${p}/`)));
 }
 
 function isPublicPath(url) {

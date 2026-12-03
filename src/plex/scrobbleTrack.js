@@ -13,6 +13,7 @@ import { createLogger } from '../lib/logger.js';
 import { toLocalISOString } from '../lib/time.js';
 import { scrobbleTrack } from './scrobble.js';
 import { lookupRatingKey } from './ratingKeyIndex.js';
+import { readTrackMeta } from '../auto/localLibrary.js';
 import { getTrackByRatingKey } from './tracks.js';
 import { readNowPlayingState, confirmOccurrenceStart, updateNowPlaying } from '../scheduler/updateNowPlaying.js';
 import { recordFillerPlays } from '../scheduler/fillerRotation.js';
@@ -302,8 +303,36 @@ async function main() {
     }
   }
 
-  const track = await getTrackByRatingKey(ratingKey);
-  recordNowPlaying(track);
+  // Plex is optional (config.plex.baseUrl is empty on a local-library install).
+ // getTrackByRatingKey() resolves through Plex's own REST API, so on such a
+ // station it threw on EVERY segment ("Failed to parse URL from /library/meta"),
+ // which aborted this function before recordNowPlaying() below and left
+ // now_playing_track.json permanently missing: the listener page said nothing was
+ // airing while filler played, and station.log filled with tens of thousands of
+ // identical errors. Local tags are the source of truth here, so fall back to
+ // them rather than losing the segment.
+ let track = null;
+ try {
+ track = await getTrackByRatingKey(ratingKey);
+ } catch (err) {
+ if (config.plex?.baseUrl) {
+ log(`Plex metadata unavailable for ratingKey ${ratingKey} (${err.message}) -- using local tags.`);
+ }
+ }
+ if (!track) {
+ const local = await readTrackMeta(filePath);
+ if (local) track = { ratingKey, ...local, art: null };
+ }
+ recordNowPlaying(
+ track ?? {
+ ratingKey,
+ artist: 'Unknown Artist',
+ title: path.basename(filePath),
+ album: null,
+ art: null,
+ durationMs: null,
+ }
+ );
 
   // External scrobbling -- Last.fm + ListenBrainz (broadcast/scrobble.js,
   // docs/scrobbling.md), SUB/WAVE's transition model: now-playing goes out

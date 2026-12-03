@@ -285,11 +285,12 @@ describe('P4 #31 doctor -- ledger (reuse of asrun readAiredFile)', () => {
     const file = path.join(dir, 'aired.jsonl');
     const entry = { ratingKey: 'rk', artist: 'A', title: 'T', album: 'L', durationMs: 180000, showId: 'jutro', playedAt: '2026-10-25T08:00:00+02:00' };
     fs.writeFileSync(file, JSON.stringify(entry) + '\n');
-    assert.match(checkLedger(file).detail, /^1 vnos,/);
+    const nowMs = Date.parse(entry.playedAt) + 3_600_000; // pin the clock so a fixed date cannot age into the 7-day warning
+ assert.match(checkLedger(file, { nowMs }).detail, /^1 vnos,/);
     fs.writeFileSync(file, Array.from({ length: 2 }, () => JSON.stringify(entry)).join('\n') + '\n');
-    assert.match(checkLedger(file).detail, /^2 vnosa,/);
+    assert.match(checkLedger(file, { nowMs }).detail, /^2 vnosa,/);
     fs.writeFileSync(file, Array.from({ length: 5 }, () => JSON.stringify(entry)).join('\n') + '\n');
-    const r = checkLedger(file);
+    const r = checkLedger(file, { nowMs });
     assert.equal(r.status, STATUS.OK);
     assert.match(r.detail, /^5 vnosov,/);
   });

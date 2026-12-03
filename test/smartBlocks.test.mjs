@@ -271,7 +271,11 @@ describe('wiring (structural)', () => {
   test('produce.js expands the block instead of the generic queue', () => {
     const produce = fs.readFileSync(path.join(repoRoot(), 'src', 'auto', 'produce.js'), 'utf8');
     assert.match(produce, /import \{ smartBlocksConfig, findSmartBlock, expandSmartBlock \} from '\.\.\/producer\/smartBlocks\.js'/);
-    assert.match(produce, /if \(query\.smartBlock\)/);
+    // null-safe `query?.`: since the selection-fallback ladder, a brief whose
+    // Track Selection cannot be parsed resolves query = null (the ladder then
+    // owns the show) -- the block branch must not dereference it. The block
+    // semantics (block IS the selection) are unchanged.
+    assert.match(produce, /if \(query\?\.smartBlock\)/);
     assert.match(produce, /expandSmartBlock\(block, \{ repeatWindowDays: brief\.repeatWindowDays \}\)/);
   });
 

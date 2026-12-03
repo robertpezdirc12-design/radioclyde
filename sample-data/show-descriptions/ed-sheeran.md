@@ -4,6 +4,8 @@
 **Personas:** eli
 **Segments:**
 
+Rubrike: vreme, novice, sport, obzorje
+
 ---
 
 ## Description

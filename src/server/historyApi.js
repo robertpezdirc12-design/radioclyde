@@ -50,6 +50,9 @@ export function getRecentHistory(limit = 50) {
     album: e.album,
     showId: e.showId,
     playedAt: e.playedAt,
-    artUrl: e.ratingKey ? `/api/art/${e.ratingKey}` : null,
+    // Same rule as nowPlaying.js: only offer an art URL when the entry has
+ // real Plex artwork. Local-library tracks carry art: null, and /api/art
+ // proxies Plex only -- an ungated URL just 404s for every row.
+ artUrl: e.ratingKey && e.art ? `/api/art/${e.ratingKey}` : null,
   }));
 }

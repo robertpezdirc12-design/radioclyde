@@ -4,6 +4,8 @@
 **Personas:** alexander
 **Segments:**
 
+Rubrike: vreme, novice, sport, obzorje
+
 ---
 
 ## Description

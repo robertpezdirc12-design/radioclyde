@@ -1,0 +1,41 @@
+﻿<?xml version="1.0"?>
+<icecast>
+    <location>Radio Markec</location>
+    <admin>admin@localhost</admin>
+    <security>
+        <chroot>0</chroot>
+        <changeowner>
+            <user>icecast</user>
+            <group>icecast</group>
+        </changeowner>
+    </security>
+    <hostname>127.0.0.1</hostname>
+    <limits>
+        <clients>100</clients>
+        <sources>2</sources>
+        <queue-size>524288</queue-size>
+        <client-timeout>30</client-timeout>
+        <header-timeout>15</header-timeout>
+        <source-timeout>10</source-timeout>
+        <burst-on-connect>1</burst-on-connect>
+        <burst-size>65535</burst-size>
+    </limits>
+    <authentication>
+        <source-password>hackme</source-password>
+        <relay-password>hackme</relay-password>
+        <admin-user>admin</admin-user>
+        <admin-password>hackme</admin-password>
+    </authentication>
+    <listen-socket>
+        <port>8001</port>
+        <bind-address>0.0.0.0</bind-address>
+    </listen-socket>
+    <paths>
+        <logdir>/tmp</logdir>
+        <webroot>/usr/share/icecast/web</webroot>
+        <adminroot>/usr/share/icecast/admin</adminroot>
+    </paths>
+    <logging><accesslog>-</accesslog><errorlog>stderr</errorlog></logging>
+</icecast>
+
+

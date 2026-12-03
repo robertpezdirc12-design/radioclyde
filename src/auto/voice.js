@@ -268,19 +268,38 @@ export async function synthesizeNoModelSpeech({ persona, slot, text, outPath, se
     wroteViaProvider = !fromClips;
   } else if (mode === 'edge') {
     sourcePath = `${outPath}.edge-src.mp3`;
-    try {
-      await synthesizeWithEdge(text, sourcePath, persona);
-      wroteViaProvider = true;
-    } catch (err) {
-      log(`voice/edge: synthesis failed (${err.message})`);
-      fs.rmSync(sourcePath, { force: true });
+    // Transient network failure (this box's DNS/VPN blips) is the common
+    // case, not a dead endpoint -- retry a few times before the fallback.
+    let edgeErr = null;
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      try {
+        await synthesizeWithEdge(text, sourcePath, persona);
+        wroteViaProvider = true;
+        edgeErr = null;
+        break;
+      } catch (err) {
+        edgeErr = err;
+        log(`voice/edge: synthesis failed (${err.message})${attempt < 3 ? ` -- retry ${attempt}/3` : ''}`);
+        fs.rmSync(sourcePath, { force: true });
+        if (attempt < 3) await new Promise((r) => setTimeout(r, 1500 * attempt));
+      }
+    }
+    if (edgeErr) {
       const fallback = config.autoRadio?.voice?.edgeFallback ?? 'none';
       if (fallback === 'none') {
         log('voice/edge: no edgeFallback configured -- skipping this speech segment.');
         return false;
       }
       log(`voice/edge: falling back to "${fallback}" for this segment.`);
-      ({ sourcePath, fromClips } = await synthesizeWithProvider(fallback, { text, outPath, persona, slot, seed, runner }));
+      try {
+        ({ sourcePath, fromClips } = await synthesizeWithProvider(fallback, { text, outPath, persona, slot, seed, runner }));
+      } catch (fbErr) {
+        // The fallback itself can be unavailable (espeak-ng not installed).
+        // A missing speech segment degrades the show; an aborted prewarm
+        // would take the whole show's audio down with it -- log loudly, skip.
+        log(`voice/edge: fallback "${fallback}" unavailable (${fbErr.message}) -- skipping this speech segment.`);
+        return false;
+      }
       if (!sourcePath) return false;
       wroteViaProvider = !fromClips;
     }

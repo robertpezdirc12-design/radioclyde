@@ -51,7 +51,7 @@ const STOPWORDS = new Set([
 // "80s rock" resolves to "Pop/Rock" in the sample Plex library; token-overlap
 // scoring plus a small synonym table covers the common casual style words
 // without pretending to be a thesaurus.
-function bestGenreMatch(text, genreTags) {
+export function bestGenreMatch(text, genreTags) {
   const textTokens = new Set(tokens(text));
   let best = null;
   for (const tag of genreTags) {
@@ -311,7 +311,7 @@ function parseProse(text, genreTags) {
 // shape buildTrackQueue() consumes. `genreTags` comes from
 // librarySource.listGenreTagsAny() (real Plex tags, or the local library's
 // own tag set) so the caller decides where metadata truth lives.
-export function produceTrackQueryDeterministic({ trackSelectionText, genreTags = [], albumGenreTags = [] }) {
+export function produceTrackQueryDeterministic({ trackSelectionText, genreTags = [], albumGenreTags = [], briefText = '' }) {
   if (!trackSelectionText?.trim()) {
     throw new Error('Brief has no "## Track Selection" text to parse.');
   }
@@ -319,9 +319,23 @@ export function produceTrackQueryDeterministic({ trackSelectionText, genreTags =
   const structured = parseStructuredLines(trackSelectionText);
   const prose = parseProse(trackSelectionText, genreTags);
 
+  // Genre from the WHOLE brief when the Track Selection section alone carries
+  // none: the brief header and Description prose name the show's genre far
+  // more often than the selection bullets do ("Runrig, spanning their whole
+  // career." says nothing, the "... | Rock | ..." header does). Only a
+  // fallback -- an explicit selection-section genre always wins.
+  let briefGenre = null;
+  if (!structured.genre && !prose.genre && briefText?.trim() && genreTags.length > 0) {
+    const match = bestGenreMatch(briefText, genreTags);
+    if (match) {
+      briefGenre = match.tag;
+      log(`briefQuery: genre "${match.tag}" matched from the brief text (score ${match.score.toFixed(2)})`);
+    }
+  }
+
   const query = {
     artist: structured.artist ?? prose.artist ?? null,
-    genre: structured.genre ?? prose.genre ?? null,
+    genre: structured.genre ?? prose.genre ?? briefGenre ?? null,
     decade: structured.decade ?? prose.decade ?? null,
     albumKeyword: structured.albumKeyword ?? prose.albumKeyword ?? null,
     folder: structured.folder ?? prose.folder ?? null,
@@ -365,10 +379,15 @@ export function produceTrackQueryDeterministic({ trackSelectionText, genreTags =
       log(`briefQuery: structured genre "${query.genre}" resolved to real tag "${match.tag}"`);
       query.genre = match.tag;
     } else {
-      throw new Error(
+      // SELECTION_MISS (not a crash): this library/catalog simply cannot
+      // serve the genre, and produce.js's fallback ladder gets to try.
+      const err = new Error(
         `Brief's genre "${query.genre}" does not match any real tag in this library. ` +
           `Available tags: ${genreTags.join(', ')}. Use "- genre: <exact tag>" in the brief.`
       );
+      err.code = 'SELECTION_MISS';
+      err.reason = 'genre-unknown';
+      throw err;
     }
   }
 
@@ -378,12 +397,15 @@ export function produceTrackQueryDeterministic({ trackSelectionText, genreTags =
     query.artistList?.length || query.albumGenre || query.recentlyAdded;
 
   if (!hasSelection) {
-    throw new Error(
+    const err = new Error(
       'Could not deterministically resolve a selection from the "## Track Selection" section. ' +
         'Add at least one explicit line, e.g. "- genre: Pop/Rock", "- artist: Elvis Presley", ' +
         '"- decade: 1980", "- artists: Name One, Name Two" or "- smart block: <name from config.smartBlocks>" ' +
         '(free themes like "female vocalists" need the explicit artist list -- there is no model here to expand them).'
     );
+    err.code = 'SELECTION_MISS';
+    err.reason = 'no-resolvable-selection';
+    throw err;
   }
 
   log(`briefQuery: query = ${JSON.stringify(query)}`);

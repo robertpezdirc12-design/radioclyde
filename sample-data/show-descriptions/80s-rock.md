@@ -4,6 +4,8 @@
 **Personas:** elena, ryan
 **Segments:** quiz, weather
 
+Rubrike: vreme, novice, sport, obzorje
+
 ---
 
 ## Description

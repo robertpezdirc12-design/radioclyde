@@ -357,8 +357,11 @@ function renderNowPlaying(data) {
     });
   } else {
     els.djTalking.hidden = true;
-    els.trackTitle.textContent = 'Nič ne oddaja';
-    els.trackArtist.textContent = 'Postaja se je (še) zagnala -- čakamo prvi segment.';
+    // Med oddajami teče glasbena knjižnica (filler), zato "nič ne oddaja"
+    // ni resnično stanje postaje -- samo pomeni, da ni terminirane oddaje in
+    // (še) ni zapisa o skladbi. Ne obljubljamo oddaje, ne trdimo, da je tišina.
+    els.trackTitle.textContent = 'Med oddajami';
+    els.trackArtist.textContent = 'Predvajamo glasbo iz knjižnice. Naslednja oddaja sledi po sporedu.';
     currentTrackTiming = null;
     trackIsPlaying = false;
     currentTrackKey = null;

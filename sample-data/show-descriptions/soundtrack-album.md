@@ -4,6 +4,8 @@
 **Personas:** thomas
 **Segments:**
 
+Rubrike: vreme, novice, sport, obzorje
+
 ---
 
 ## Description

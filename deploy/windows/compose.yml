@@ -1,0 +1,38 @@
+# Radioclyde on the Windows host: Icecast as its own container, the
+# web+scheduler+engine as one (Linux paths on both sides of the data dir,
+# see Dockerfile.app). `docker compose up -d` from this directory.
+services:
+  icecast:
+    image: infiniteproject/icecast:latest
+    container_name: radioclyde-icecast
+    restart: unless-stopped
+    ports:
+      - "8001:8001"
+    volumes:
+      - ./icecast.xml:/etc/icecast.xml:ro
+
+  app:
+    build:
+      context: ../..
+      dockerfile: deploy/windows/Dockerfile.app
+    container_name: radioclyde-app
+    restart: unless-stopped
+    depends_on:
+      - icecast
+    ports:
+      - "3000:3000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ../..:/app
+      # The deploy config is mounted at an UNshadowed path and named via
+      # RADIOCLYDE_CONFIG: a single-file bind over the repo's config.json goes
+      # stale on Docker Desktop as soon as anything rewrites that file (the
+      # test suite does), after which the live station reads the wrong config.
+      - ./config.linux.json:/etc/radioclyde/config.json:ro
+      - node_modules:/app/node_modules
+    environment:
+      RADIOCLYDE_CONFIG: /etc/radioclyde/config.json
+
+volumes:
+  node_modules:

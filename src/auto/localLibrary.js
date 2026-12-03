@@ -41,7 +41,7 @@ function ratingKeyForFile(absolutePath) {
 
 // Music-metadata parses only header chunks; an unreadable/corrupt file is
 // skipped with a note rather than failing the whole library.
-async function readTrackMeta(filePath) {
+export async function readTrackMeta(filePath) {
   try {
     const { parseFile } = await import('music-metadata');
     const meta = await parseFile(filePath, { duration: true });
@@ -182,16 +182,23 @@ async function scanLibrary() {
   return tracks;
 }
 
-// Scans are cheap for typical home libraries but not free -- one in-process
-// cache per run keeps repeated queries (queue build + filler + previews)
-// from re-reading every file. The cache is per-process by design: the
-// scheduler restarts daily and the studio admin edits between restarts, so a
-// fresh scan per process start matches the repo's existing
-// "config/station.json read fresh" behavior closely enough for a PoC.
+// Scans are cheap for typical home libraries but not free -- a short-lived
+// in-process cache keeps repeated queries (queue build + filler + previews)
+// from re-reading every file. TTL, not process-lifetime: the studio/web
+// library CLI approves new tracks in a SEPARATE process (webLibrary.js's
+// approveTrack), and a permanent cache would hide them from this process
+// until the daily restart. Five minutes is long enough to batch a queue
+// build's calls and short enough that an approval shows up while the
+// operator is still looking at the CLI.
+const CACHE_TTL_MS = 5 * 60 * 1000;
 let cache = null;
+let cacheAtMs = 0;
 
 export async function allLocalTracks() {
-  if (!cache) cache = await scanLibrary();
+  if (!cache || Date.now() - cacheAtMs > CACHE_TTL_MS) {
+    cache = await scanLibrary();
+    cacheAtMs = Date.now();
+  }
   return cache;
 }
 
@@ -231,10 +238,16 @@ export async function fetchLocalCandidateTracks(query = {}) {
   const all = await allLocalTracks();
   const matched = all.filter((t) => matchesQuery(t, query));
   if (matched.length === 0) {
-    throw new Error(
+    // SELECTION_MISS: the library has no match for THIS selection -- callers
+    // (produce.js's fallback ladder) may degrade to a broader one. Transport
+    // and programming errors stay plain Errors and always surface.
+    const err = new Error(
       `No tracks in the local library match the query (artist=${query.artist ?? '-'}, genre=${query.genre ?? '-'}, ` +
         `decade=${query.decade ?? '-'}, folder=${query.folder ?? '-'}). Local library has ${all.length} track(s).`
     );
+    err.code = 'SELECTION_MISS';
+    err.reason = 'no-local-match';
+    throw err;
   }
   return matched;
 }

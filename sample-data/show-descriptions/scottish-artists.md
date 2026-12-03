@@ -4,6 +4,8 @@
 **Personas:** layla
 **Segments:**
 
+Rubrike: vreme, novice, sport, obzorje
+
 ---
 
 ## Description

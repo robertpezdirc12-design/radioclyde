@@ -117,6 +117,10 @@ export async function generateScript({ id, weekday, date, descriptionPath, durat
 
     fs.mkdirSync(runDir, { recursive: true });
     fs.writeFileSync(path.join(runDir, 'script.md'), markdown);
+    // A retry that succeeds clears the failure marker an earlier attempt
+    // left behind -- a stale error.json next to a good script.md misleads the
+    // studio/doctor into reporting a show that is actually fine.
+    fs.rmSync(path.join(runDir, 'error.json'), { force: true });
     fs.writeFileSync(path.join(runDir, 'transcript.json'), JSON.stringify(debug, null, 2));
     // The director resolves ratingKeys without a live metadata lookup -- the
     // full track objects are written as a sidecar next to script.md and read

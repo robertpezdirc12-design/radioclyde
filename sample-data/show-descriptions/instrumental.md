@@ -4,6 +4,8 @@
 **Personas:** miles
 **Segments:**
 
+Rubrike: vreme, novice, sport, obzorje
+
 ---
 
 ## Description

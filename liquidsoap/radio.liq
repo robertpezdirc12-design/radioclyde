@@ -33,11 +33,25 @@
 # per the stdlib's own call in deprecations.liq.)
 let home = if environment.get("RADIOCLYDE_HOME") == "" then "/home/ai/radioclyde" else environment.get("RADIOCLYDE_HOME") end
 
+# The docker deployment runs as root (no non-root user in the image), and
+# liquidsoap 2.2 aborts at startup with "security exit, root euid & guid"
+# unless this is set BEFORE anything else starts. Setting it here rather
+# than on the command line matters: passing it as -c '...' made liquidsoap
+# treat the expression as a second script and -- because -c is --check --
+# run the WHILE THING in check mode, which silently evaluated radio.liq and
+# exited 0 without ever streaming. The container then restart-looped.
+settings.init.allow_root.set(true)
+
+# RADIOCLYDE_CONFIG (set by compose) points at the container's own config
+# file; without it we read <home>/config.json like always. See src/config/
+# index.js for why the deploy config lives at an unshadowed path.
+let config_file = if environment.get("RADIOCLYDE_CONFIG") == "" then home ^ "/config.json" else environment.get("RADIOCLYDE_CONFIG") end
+
 let json.parse (config : {
   dataDir: string,
   icecast: {sourceHost: string, port: int, mount: string, sourcePassword: string, bitrate: int},
   liquidsoap: {telnetHost: string, telnetPort: int}
-}) = file.contents(home ^ "/config.json")
+}) = file.contents(config_file)
 
 # Loopback-only, matching src/server/auth.js's trust model -- the studio
 # admin's Skip / Force Next controls (src/liquidsoap/telnetClient.js) are

@@ -7,6 +7,9 @@
 // source values (config.autoRadio.music.source):
 //   "plex"  -- always Plex; a failure is a real error (previous behavior)
 //   "local" -- always the local folder provider; Plex is never contacted
+// "web" -- the WEB-FIRST station: every query is answered from the ccMixter
+//          CC BY catalog through auto/webSource.js (local disk is only that
+//          source's rolling cache, never an operator-fed library)
 //   "auto"  -- Plex when reachable, local folders otherwise (default)
 //
 // When config.autoRadio is absent entirely (an unmodified station), the
@@ -15,6 +18,7 @@ import { config } from '../config/index.js';
 import * as plexTracks from '../plex/tracks.js';
 import * as plexGenres from '../plex/genres.js';
 import { fetchLocalCandidateTracks, allLocalTracks, localGenreTags } from './localLibrary.js';
+import { fetchWebCandidateTracks, fetchAllWebTracks, WEB_GENRE_TAGS } from './webSource.js';
 import { createLogger } from '../lib/logger.js';
 
 const log = createLogger('station');
@@ -25,6 +29,7 @@ export function musicSource() {
 
 export async function fetchCandidateTracksAny(query = {}) {
   const source = musicSource();
+  if (source === 'web') return fetchWebCandidateTracks(query);
   if (source === 'local') return fetchLocalCandidateTracks(query);
   if (source === 'plex') return plexTracks.fetchCandidateTracks(query);
   // auto: Plex first, local on any Plex failure. fetchAllTracks() (a single
@@ -40,6 +45,7 @@ export async function fetchCandidateTracksAny(query = {}) {
 
 export async function fetchAllTracksAny() {
   const source = musicSource();
+  if (source === 'web') return fetchAllWebTracks();
   if (source === 'local') return allLocalTracks();
   if (source === 'plex') return plexTracks.fetchAllTracks();
   try {
@@ -54,6 +60,9 @@ export async function fetchAllTracksAny() {
 // vocabulary when available, otherwise the local files' own genre tags.
 export async function listGenreTagsAny() {
   const source = musicSource();
+  // Web mode: the fixed vocabulary the deterministic brief matcher sees
+  // (webSource.js documents it) -- synchronous by construction.
+  if (source === 'web') return WEB_GENRE_TAGS;
   if (source === 'local') return localGenreTags();
   if (source === 'plex') return plexGenres.listGenreTags();
   try {
@@ -66,6 +75,7 @@ export async function listGenreTagsAny() {
 export async function listAlbumGenreTagsAny() {
   const source = musicSource();
   if (source === 'local') return []; // local files have no album-genre concept
+  if (source === 'web') return []; // the web catalog has no album-genre concept either
   if (source === 'plex') return plexGenres.listAlbumGenreTags();
   try {
     return await plexGenres.listAlbumGenreTags();

@@ -4,6 +4,8 @@
 **Personas:** leonardo
 **Segments:**
 
+Rubrike: vreme, novice, sport, obzorje
+
 ---
 
 ## Description

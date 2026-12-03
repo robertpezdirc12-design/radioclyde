@@ -4,6 +4,8 @@
 **Personas:** taylor
 **Segments:** quiz
 
+Rubrike: vreme, novice, sport, obzorje
+
 ---
 
 ## Description

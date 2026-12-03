@@ -27,6 +27,7 @@ import { writeImagingPlaylists } from './imagingPlaylists.js';
 import { producePromoClips } from './promoProducer.js';
 import { formatClockTick } from './formatClock.js';
 import { runAutocueScan } from './autocueScan.js';
+import { webInboxTick } from '../auto/webLibrary.js';
 import { pushDispatchTick } from './pushDispatch.js';
 import { sampleNow } from '../analytics/listenerSamples.js';
 
@@ -270,6 +271,15 @@ export function startScheduler() {
   // (en JSON read), zato default ON ohranja obnasanje obstojecih konfigov.
   if (config.push?.enabled !== false) {
     every(cadence(config.push?.checkIntervalMinutes, 1), 'push_dispatch', pushDispatchTick);
+  }
+  // Spletna knjižnica (ccMixter, samo CC BY): OPT-IN (webLibrary.enabled ===
+  // true), enako kot promo_producer. Job LE polni mapo z odobritvami
+  // (dataDir/web-inbox) -- v rotacijo skladba vstopi šele, ko jo človek
+  // odobri (src/cli/webLibraryCli.js approve), ker ccMixter v svoji
+  // dokumentaciji opozarja, da lahko naložba vsebuje tudi tuje sampe.
+  // ?. + ?? povsod: blok webLibrary je izbiren (F2 razred napake ob zagonu).
+  if (config.webLibrary?.enabled === true) {
+    every(cadence(config.webLibrary?.checkIntervalMinutes, 360), 'web_inbox', webInboxTick);
   }
 
   log('Scheduler started.');

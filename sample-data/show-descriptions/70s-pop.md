@@ -4,6 +4,8 @@
 **Personas:** emily
 **Segments:** quiz
 
+Rubrike: vreme, novice, sport, obzorje
+
 ---
 
 ## Description

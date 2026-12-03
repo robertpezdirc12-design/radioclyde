@@ -4,6 +4,8 @@
 **Personas:** alice
 **Segments:**
 
+Rubrike: vreme, novice, sport, obzorje
+
 ---
 
 ## Description

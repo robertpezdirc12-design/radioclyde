@@ -53,3 +53,25 @@ android-mobile/app/build/
 android-mobile/build/
 android-mobile/captures/
 android-mobile/.cxx/
+
+# Real deployment config holds secrets (Audius API token, icecast passwords) --
+# the sanitized example is config.linux.example.json.
+deploy/windows/config.linux.json
+deploy/windows/config.linux.json.bak-pubpaths
+config.json.bak-pubpaths
+
+# Local backup output and tool scratch dirs
+backups/
+.andromity/
+.vibefree/
+
+# Runtime state under the sample dataDir (play history, produced shows,
+# review inbox, rotation ledgers) -- generated, never source.
+sample-data/history/
+sample-data/running/
+sample-data/web-inbox/
+sample-data/web-tracks.json
+sample-data/now_playing.m3u
+sample-data/now_playing_state.json
+sample-data/now_playing_track.json
+sample-data/lyrics-cache.json

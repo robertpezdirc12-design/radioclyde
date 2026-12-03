@@ -56,7 +56,7 @@
     "localMountPath": "/mnt/plex-music"
   },
   "djDrops": {
-    "gain": 2.0
+    "gain": 2
   },
   "weather": {
     "url": "https://api.open-meteo.com/v1/forecast",
@@ -195,7 +195,10 @@
     "beds": {
       "enabled": false,
       "tickIntervalMinutes": 0.1,
-      "weatherMinutes": [15, 45],
+      "weatherMinutes": [
+        15,
+        45
+      ],
       "produceLeadMinutes": 4,
       "nextShowLeadMinutes": 5,
       "clipRetentionHours": 2
@@ -203,7 +206,7 @@
   },
   "autocue": {
     "targetLufs": -16,
-    "maxGainDb": 6.0,
+    "maxGainDb": 6,
     "checkIntervalMinutes": 60,
     "maxAnalyzePerRun": 100,
     "rampTalk": {
@@ -291,9 +294,15 @@
       "edgeVoice": "sl-SI-RokNeural",
       "edgeRate": "-6%",
       "daypartProsody": {
-        "morning": { "edgeRate": "-3%" },
-        "evening": { "edgeRate": "-8%" },
-        "night": { "edgeRate": "-11%" }
+        "morning": {
+          "edgeRate": "-3%"
+        },
+        "evening": {
+          "edgeRate": "-8%"
+        },
+        "night": {
+          "edgeRate": "-11%"
+        }
       },
       "edgeFallback": "espeak",
       "clipsDir": "voice-clips",
@@ -318,6 +327,14 @@
       "quizCount": 1,
       "timeoutSeconds": 10
     }
+  },
+  "webLibrary": {
+    "enabled": false,
+    "tags": "rock",
+    "lic": "by",
+    "batchSize": 5,
+    "checkIntervalMinutes": 360,
+    "apiBase": "https://ccmixter.org/api/query"
   },
   "push": {
     "enabled": true,

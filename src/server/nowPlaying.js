@@ -19,7 +19,7 @@ function readNowPlayingTrack() {
         artist: entry.artist,
         title: entry.title,
         album: entry.album,
-        artUrl: entry.ratingKey ? `/api/art/${entry.ratingKey}` : null,
+        artUrl: entry.ratingKey && entry.art ? `/api/art/${entry.ratingKey}` : null,
         durationMs: entry.durationMs ?? null,
         playedAt: entry.playedAt ?? null,
       },

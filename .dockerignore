@@ -1,0 +1,4 @@
+node_modules
+.git
+sample-data
+*.log

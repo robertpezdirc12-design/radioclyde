@@ -4,6 +4,8 @@
 **Personas:** adrian
 **Segments:**
 
+Rubrike: vreme, novice, sport, obzorje
+
 ---
 
 ## Description

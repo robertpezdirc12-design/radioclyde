@@ -109,7 +109,11 @@ describe('shipped production config (deploy/ubuntu/config.linux.json)', () => {
     const src = fs
       .readFileSync(path.join(REPO, 'src/scheduler/scheduler.js'), 'utf8')
       .split('\n')
-      .map((line) => line.replace(/\/\/.*$/, '')) // strip // comments -- they mention config paths in prose
+      // Strip the CR of a CRLF checkout FIRST: "$" without /m only matches
+ // the very end of the string, so on a Windows checkout (this repo is
+ // deployed from one) the //-comment strip silently matched nothing and
+ // prose like "config.example.json" was scanned as a real config read.
+ .map((line) => line.replace(/\r$/, '').replace(/\/\/.*$/, ''))
       .join('\n');
     const reads = [...src.matchAll(/config\.([A-Za-z_$][\w$]*)(\?)?\.[A-Za-z_$][\w$]*/g)];
     assert.ok(reads.length > 0, 'scan actually matched config reads');

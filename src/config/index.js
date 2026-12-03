@@ -3,7 +3,14 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const configPath = path.join(__dirname, '..', '..', 'config.json');
+// RADIOCLYDE_CONFIG lets a container point at its own config file. compose
+// mounts deploy/<platform>/config.linux.json at an unshadowed path instead of
+// bind-mounting it OVER the repo's config.json: a single-file bind over a file
+// the test suite rewrites goes stale on Docker Desktop, after which the live
+// station silently reads the repo config (wrong dataDir) and the tests get the
+// live station's output in their logs. With the env override the two never
+// share a file. Falls back to the repo-root config.json as before.
+const configPath = process.env.RADIOCLYDE_CONFIG || path.join(__dirname, '..', '..', 'config.json');
 
 if (!fs.existsSync(configPath)) {
   throw new Error(

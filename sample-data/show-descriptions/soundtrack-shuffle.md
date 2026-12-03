@@ -4,6 +4,8 @@
 **Personas:** olivia
 **Segments:**
 
+Rubrike: vreme, novice, sport, obzorje
+
 ---
 
 ## Description

@@ -5,6 +5,8 @@
 **Segments:** quiz
 **Repeat window:** 7 days
 
+Rubrike: vreme, novice, sport, obzorje
+
 ---
 
 ## Description

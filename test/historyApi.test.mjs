@@ -21,9 +21,10 @@ function ledgerPath() {
 
 // Real scrobbleTrack.js entry shape (ratingKey/artist/title/album/showId/
 // playedAt are the fields the projections read).
-function entry(i, { ratingKey = null } = {}) {
+function entry(i, { ratingKey = null, art = null } = {}) {
   return {
     ratingKey,
+    art,
     artist: `Artist ${i}`,
     title: `Song ${i}`,
     album: `Album ${i}`,
@@ -64,17 +65,23 @@ describe('readAiredEntries (torn-line tolerance)', () => {
 });
 
 describe('getRecentHistory (projection + clamp)', () => {
-  test('newest first, artUrl only for entries with a ratingKey', () => {
+  test('newest first, artUrl only for entries with a ratingKey AND real art', () => {
     fs.mkdirSync(path.dirname(ledgerPath()), { recursive: true });
     fs.writeFileSync(
       ledgerPath(),
-      [entry(1), entry(2, { ratingKey: 'key2' }), entry(3)].map((e) => JSON.stringify(e)).join('\n') + '\n'
+      // historyApi.js gates artUrl on ratingKey AND art (same rule as
+      // nowPlaying.js): a local-library track carries art: null, and an
+      // /api/art/<key> URL for it would just 404 in the player.
+      [entry(1), entry(2, { ratingKey: 'key2', art: 'http://plex/art/key2.jpg' }), entry(3, { ratingKey: 'key3' })]
+        .map((e) => JSON.stringify(e))
+        .join('\n') + '\n'
     );
-    const recent = getRecentHistory(2);
-    assert.equal(recent.length, 2);
+    const recent = getRecentHistory(3);
+    assert.equal(recent.length, 3);
     assert.equal(recent[0].title, 'Song 3', 'newest first');
-    assert.equal(recent[0].artUrl, null, 'no ratingKey -> no art URL');
-    assert.equal(recent[1].artUrl, '/api/art/key2');
+    assert.equal(recent[0].artUrl, null, 'ratingKey but no real art -> no art URL');
+    assert.equal(recent[1].artUrl, '/api/art/key2', 'ratingKey + real art -> art URL');
+    assert.equal(recent[2].artUrl, null, 'no ratingKey -> no art URL');
     assert.equal(recent[1].ip, undefined); // projection never leaks raw entry fields
   });
 

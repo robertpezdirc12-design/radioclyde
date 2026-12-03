@@ -4,6 +4,8 @@
 **Personas:** austin
 **Segments:**
 
+Rubrike: vreme, novice, sport, obzorje
+
 ---
 
 ## Description

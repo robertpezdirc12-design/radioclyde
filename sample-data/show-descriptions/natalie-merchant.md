@@ -4,6 +4,8 @@
 **Personas:** abigail
 **Segments:**
 
+Rubrike: vreme, novice, sport, obzorje
+
 ---
 
 ## Description

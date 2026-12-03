@@ -1,0 +1,385 @@
+{
+  "dataDir": "/app/sample-data",
+  "icecast": {
+    "sourceHost": "host.docker.internal",
+    "publicHost": "127.0.0.1",
+    "port": 8001,
+    "mount": "/stream",
+    "sourcePassword": "hackme",
+    "adminPassword": "hackme",
+    "bitrate": 192,
+    "opus": {
+      "enabled": false,
+      "bitrate": 96
+    },
+    "flac": {
+      "enabled": false
+    }
+  },
+  "web": {
+    "port": 3000,
+    "trustedNetworks": [
+      "192.168.1.0/24"
+    ],
+    "listeners": [
+      {
+        "username": "admin",
+        "password": "admin"
+      }
+    ],
+    "publicPaths": [
+      "/",
+      "/app.js",
+      "/style.css",
+      "/sw.js",
+      "/logo.png",
+      "/favicon.svg",
+      "/manifest.webmanifest",
+      "/embed.html",
+      "/dj-photos",
+      "/show-logos",
+      "/stream",
+      "/listen.m3u",
+      "/listen.pls",
+      "/api/now-playing",
+      "/api/upcoming",
+      "/api/history",
+      "/api/schedule",
+      "/api/weather",
+      "/api/listeners",
+      "/api/top-listened",
+      "/api/podcast",
+      "/api/polls",
+      "/api/requests",
+      "/api/art",
+      "/api/dj-photo",
+      "/api/show-logo",
+      "/api/push/vapid"
+    ],
+    "publicWritePaths": []
+  },
+  "themes": {
+    "default": "klasika"
+  },
+  "studio": {
+    "users": [
+      {
+        "username": "admin",
+        "password": "admin"
+      }
+    ]
+  },
+  "liquidsoap": {
+    "telnetHost": "0.0.0.0",
+    "telnetPort": 1234
+  },
+  "plex": {
+    "baseUrl": "",
+    "token": "x",
+    "librarySectionId": "1",
+    "scrobbleEnabled": false
+  },
+  "musicLibrary": {
+    "plexPathPrefix": "",
+    "localMountPath": "/app/sample-data/music"
+  },
+  "djDrops": {
+    "gain": 2
+  },
+  "weather": {
+    "url": "https://api.open-meteo.com/v1/forecast",
+    "latitude": "46.0",
+    "longitude": "14.5",
+    "timezone": "Europe/Ljubljana"
+  },
+  "schedule": {
+    "scriptLeadTimeMinutes": 720,
+    "scriptCheckIntervalMinutes": 15,
+    "directLeadTimeMinutes": 15,
+    "directCheckIntervalMinutes": 2,
+    "prewarmCheckIntervalMinutes": 15,
+    "prewarmHorizonMinutes": 1440,
+    "nowPlayingCheckIntervalMinutes": 0.1,
+    "scheduleWatchIntervalMinutes": 1,
+    "maxCatchUpMinutes": 10,
+    "minLeadTimeMinutes": 10
+  },
+  "filler": {
+    "poolSize": 200,
+    "regenerateIntervalMinutes": 360,
+    "maxTrackDurationSeconds": 600,
+    "rotation": {
+      "maxTracksPerArtist": 30,
+      "maxTracksPerArtistAlbum": 5,
+      "weightWindowDays": 7,
+      "noveltyDays": 7,
+      "noveltyBoost": 3
+    },
+    "clockwheel": {
+      "pools": {
+        "chill": {
+          "genres": [
+            "chillout",
+            "ambient"
+          ],
+          "excludeKeywords": [
+            "metal"
+          ]
+        }
+      },
+      "steps": [
+        {
+          "pool": "chill",
+          "count": 1
+        },
+        {
+          "pool": "rotation",
+          "count": 4
+        }
+      ],
+      "dayparts": [
+        {
+          "from": "22:00",
+          "to": "24:00",
+          "steps": [
+            {
+              "pool": "chill",
+              "count": 2
+            },
+            {
+              "pool": "rotation",
+              "count": 2
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "shows": {
+    "repeatWindowDays": 30,
+    "maxTrackDurationSeconds": 300,
+    "minTrackDurationSeconds": 120,
+    "inventory": {
+      "minSpeechSegments": 3,
+      "minTracksPer30Minutes": 6
+    }
+  },
+  "smartBlocks": [
+    {
+      "name": "friday-night-jazz",
+      "criteria": {
+        "genre": "Jazz",
+        "excludeKeywords": [
+          "live"
+        ]
+      },
+      "limit": {
+        "count": 12
+      },
+      "order": "random"
+    },
+    {
+      "name": "petkova-noc-jazz",
+      "criteria": {
+        "genre": "Jazz",
+        "maxTrackDurationSeconds": 360
+      },
+      "limit": {
+        "minutes": 45
+      },
+      "order": "newest",
+      "overflow": false
+    }
+  ],
+  "cleanup": {
+    "retentionDays": 7,
+    "intervalMinutes": 360
+  },
+  "backup": {
+    "dir": "/app/backups",
+    "intervalMinutes": 1440,
+    "retentionDays": 30
+  },
+  "archive": {
+    "enabled": false,
+    "bitrate": 128,
+    "retentionDays": 30
+  },
+  "analytics": {
+    "sampleIntervalMinutes": 1,
+    "maxEntries": 43200,
+    "impactWindowHours": 168,
+    "impactMinSamples": 2,
+    "impactMinCoverage": 0.5
+  },
+  "imaging": {
+    "checkIntervalMinutes": 30,
+    "promos": {
+      "enabled": false,
+      "checkIntervalMinutes": 30,
+      "horizonHours": 18,
+      "maxClips": 8
+    },
+    "beds": {
+      "enabled": false,
+      "tickIntervalMinutes": 0.1,
+      "weatherMinutes": [
+        15,
+        45
+      ],
+      "produceLeadMinutes": 4,
+      "nextShowLeadMinutes": 5,
+      "clipRetentionHours": 2
+    }
+  },
+  "autocue": {
+    "targetLufs": -16,
+    "maxGainDb": 6,
+    "checkIntervalMinutes": 60,
+    "maxAnalyzePerRun": 100,
+    "rampTalk": {
+      "enabled": true
+    }
+  },
+  "broadcast": {
+    "tuneIn": null,
+    "discordWebhook": null,
+    "publicStreamUrl": null
+  },
+  "scrobble": {
+    "lastfm": {
+      "enabled": false,
+      "apiKey": "CHANGE_ME",
+      "apiSecret": "CHANGE_ME",
+      "sessionKey": "",
+      "username": "",
+      "password": ""
+    },
+    "listenbrainz": {
+      "enabled": false,
+      "userToken": "",
+      "baseUrl": ""
+    }
+  },
+  "lyrics": {
+    "enabled": true,
+    "prefetch": true
+  },
+  "mcp": {
+    "enabled": true,
+    "allowWriteTools": true,
+    "remote": {
+      "enabled": false
+    }
+  },
+  "scripts": {
+    "defaultRepeatWindowDays": 7
+  },
+  "autoRadio": {
+    "stationName": "Radio Markec",
+    "music": {
+      "source": "web",
+      "localDirs": [
+        "/app/sample-data/music"
+      ],
+      "audioExtensions": [
+        ".mp3",
+        ".flac",
+        ".m4a",
+        ".ogg",
+        ".opus",
+        ".wav"
+      ]
+    },
+    "rules": {
+      "artistCooldownHours": 3,
+      "popularityMix": {
+        "popularShare": 0.7
+      },
+      "decadeSpread": true,
+      "timeOfDayBlocks": {
+        "morning": {
+          "start": "05:00",
+          "end": "10:00"
+        },
+        "daytime": {
+          "start": "10:00",
+          "end": "17:00"
+        },
+        "evening": {
+          "start": "17:00",
+          "end": "23:00"
+        },
+        "night": {
+          "start": "23:00",
+          "end": "05:00",
+          "preferredGenres": []
+        }
+      }
+    },
+    "voice": {
+      "mode": "edge",
+      "edgeVoice": "sl-SI-RokNeural",
+      "edgeRate": "-6%",
+      "daypartProsody": {
+        "morning": {
+          "edgeRate": "-3%"
+        },
+        "evening": {
+          "edgeRate": "-8%"
+        },
+        "night": {
+          "edgeRate": "-11%"
+        }
+      },
+      "edgeFallback": "espeak",
+      "clipsDir": "voice-clips",
+      "defaultEspeakVoice": "sl",
+      "defaultPiperVoice": "sl_SI-artur-medium",
+      "piperDataDir": "piper",
+      "piperAutoDownload": true,
+      "personas": {
+        "elena": {
+          "edgeVoice": "sl-SI-PetraNeural"
+        }
+      }
+    },
+    "rubrics": {
+      "station": "Ljubljana",
+      "newsLimit": 3,
+      "sportLimit": 4,
+      "onThisDayLimit": 2,
+      "onThisDayMusicLimit": 2,
+      "triviaMaxArtists": 6,
+      "triviaGeneralCount": 3,
+      "quizCount": 1,
+      "timeoutSeconds": 10
+    }
+  },
+  "push": {
+    "enabled": true,
+    "leadMinutes": 2,
+    "checkIntervalMinutes": 1,
+    "subject": "mailto:CHANGE_ME@example.com"
+  },
+  "webLibrary": {
+    "enabled": false,
+    "tags": "rock",
+    "lic": "by",
+    "batchSize": 5,
+    "checkIntervalMinutes": 360,
+    "apiBase": "https://ccmixter.org/api/query",
+    "minCacheTracks": 350,
+    "cacheMaxTracks": 600,
+    "showMaxDurationSeconds": 300,
+    "fillerMaxDurationSeconds": 600,
+    "candidateLimit": 32,
+    "audius": {
+      "enabled": true,
+      "apiBase": "https://api.audius.co",
+      "apiKey": "VAŠ-AUDIUS-API-KEY",
+      "token": "VAŠ-AUDIUS-BEARER-TOKEN",
+      "limit": 12
+    }
+  }
+}

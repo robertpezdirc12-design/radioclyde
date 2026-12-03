@@ -1,4 +1,36 @@
 import { fetchCurrentWeather, describeWeatherCode } from '../director/weather.js';
+
+// describeWeatherCode answers in English ("foggy", "mostly clear") because the
+// SPOKEN templates (auto/templates.js) are English-shaped sentences with the
+// condition dropped in. The listener page is Slovenian, so the chip needs its
+// own words -- one shared shape, no duplication of condition text. Any code
+// the table does not know falls back to the English description rather than
+// inventing a Slovenian one.
+const SL_CONDITIONS = {
+  'clear sky': 'jasno',
+  'mostly clear': 'pretežno jasno',
+  'partly cloudy': 'delno oblačno',
+  overcast: 'oblačno',
+  foggy: 'megla',
+  'light drizzle': 'rahel dežek',
+  drizzle: 'dežek',
+  'heavy drizzle': 'močan dežek',
+  'light rain': 'rahel dež',
+  rain: 'dež',
+  'heavy rain': 'močan dež',
+  'light snow': 'rahel sneg',
+  snow: 'sneg',
+  'heavy snow': 'močan sneg',
+  'rain showers': 'plohe',
+  'violent rain showers': 'nevihtne plohe',
+  thunderstorms: 'nevihte',
+  'thunderstorms with hail': 'nevihte s točo',
+};
+
+function describeWeatherCodeSl(code) {
+  const code_desc = describeWeatherCode(code);
+  return SL_CONDITIONS[code_desc] ?? code_desc;
+}
 import { config } from '../config/index.js';
 import { createLogger } from '../lib/logger.js';
 
@@ -44,12 +76,12 @@ export function registerWeatherRoute(fastify) {
             ? {
                 temperatureC: Math.round(t),
                 temperatureF: Math.round((t * 9) / 5 + 32),
-                condition: describeWeatherCode(current.weather_code),
+                condition: describeWeatherCodeSl(current.weather_code),
               }
             : {
                 temperatureF: Math.round(t),
                 temperatureC: Math.round(((t - 32) * 5) / 9),
-                condition: describeWeatherCode(current.weather_code),
+                condition: describeWeatherCodeSl(current.weather_code),
               };
         cachedAt = now;
         lastFailedAt = 0;

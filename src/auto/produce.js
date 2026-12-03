@@ -25,7 +25,7 @@ import { buildTrackQueue } from '../producer/trackSelection/queue.js';
 import { smartBlocksConfig, findSmartBlock, expandSmartBlock } from '../producer/smartBlocks.js';
 import { parseShowBrief } from '../producer/showBrief.js';
 import { recordPlayed } from '../producer/history.js';
-import { produceTrackQueryDeterministic, parseBriefRubrics } from './briefQuery.js';
+import { produceTrackQueryDeterministic, parseBriefRubrics, bestGenreMatch } from './briefQuery.js';
 import { listGenreTagsAny, listAlbumGenreTagsAny } from './librarySource.js';
 import { artistCooldownFilter, popularityShare, timeBlockKey, blockGenrePreference } from './rules.js';
 import { buildSegmentsAuto } from './scriptBuilder.js';
@@ -33,6 +33,18 @@ import { collectRubricData } from './feeds.js';
 import { collectArtistTrivia } from './trivia.js';
 
 const log = createLogger('station');
+
+// Selection-miss classifier for the fallback ladder above: SELECTION_MISS-
+// coded errors (webSource / briefQuery / localLibrary) plus the legacy plain
+// message forms (queue.js's zero-track outcome). Everything else -- network
+// failures, config errors, bugs -- is NOT a selection miss and always
+// surfaces unchanged.
+function isSelectionMiss(err) {
+  if (err?.code === 'SELECTION_MISS') return true;
+  return /Could not deterministically resolve a selection|No tracks in the local library match the query|nima skladb za ta izbor|nima izvajalca |resolved zero tracks/.test(
+    String(err?.message ?? '')
+  );
+}
 
 export async function runAutoProducerPipeline({ id, descriptionText, durationMinutes, date }) {
   const debug = {};
@@ -56,11 +68,22 @@ export async function runAutoProducerPipeline({ id, descriptionText, durationMin
   log(`[${id}] Phase A (auto): resolving track selection deterministically...`);
   const [genreTags, albumGenreTags] = await Promise.all([listGenreTagsAny(), listAlbumGenreTagsAny()]);
   debug.genreTags = genreTags;
-  const { query } = produceTrackQueryDeterministic({
-    trackSelectionText: brief.trackSelectionText,
-    genreTags,
-    albumGenreTags,
-  });
+  // Selection-miss tolerance: a brief whose selection cannot be parsed at all
+  // used to abort the whole show here. The show still has to reach the air,
+  // so the fallback ladder below picks the closest honest selection instead --
+  // every degradation logged and recorded in debug.selectionFallback.
+  let query = null;
+  try {
+    ({ query } = produceTrackQueryDeterministic({
+      trackSelectionText: brief.trackSelectionText,
+      genreTags,
+      albumGenreTags,
+      briefText: descriptionText,
+    }));
+  } catch (err) {
+    if (!isSelectionMiss(err)) throw err;
+    log(`[${id}] izbor: odsek "## Track Selection" ni dovolj določen za točen izbor -- uporabim nadomestnega.`);
+  }
   debug.trackQuery = query;
 
   // ONE block resolution per production run, BEFORE Phase A's selection: the
@@ -92,7 +115,7 @@ export async function runAutoProducerPipeline({ id, descriptionText, durationMin
   // rules still apply underneath (recently-played, neverPlay, dedupe,
   // durations), so a block can never schedule what a show could not.
   let trackQueueResult;
-  if (query.smartBlock) {
+  if (query?.smartBlock) {
     // NOTE: this branch's `block` (the saved smart block) deliberately
     // shadows the time-of-day `block` resolved above -- the smart-block path
     // takes none of the auto rules, so the time-of-day block is simply not
@@ -112,15 +135,66 @@ export async function runAutoProducerPipeline({ id, descriptionText, durationMin
     log(`[${id}] Phase A (auto): expanding smart block "${block.name}"...`);
     trackQueueResult = await expandSmartBlock(block, { repeatWindowDays: brief.repeatWindowDays });
   } else {
-    trackQueueResult = await buildTrackQueue({
-      ...query,
-      targetDurationMinutes: durationMinutes,
-      repeatWindowDays: brief.repeatWindowDays,
-      excludeArtists: cooldown.excludeArtists,
-      popularShare,
-      decadeSpread: config.autoRadio?.rules?.decadeSpread ?? true,
-      preferredGenres,
-    });
+    // --- selection fallback ladder ---------------------------------------
+    // The web catalog cannot carry named artists or release decades, and
+    // some genre requests have no CC BY hits at all. A show that cannot get
+    // EXACTLY its brief selection still airs -- with the closest honest
+    // fallback, every rung logged. Only SELECTION_MISS errors degrade (the
+    // catalog has no match for this selection); transport/programming errors
+    // still surface verbatim -- content never swaps silently under a network
+    // fault. The brief's exclusions and duration caps carry into every rung,
+    // so a fallback can never schedule what the brief forbade.
+    const carry = {};
+    if (query?.excludeKeywords?.length) carry.excludeKeywords = query.excludeKeywords;
+    if (query?.maxTrackDurationSeconds) carry.maxTrackDurationSeconds = query.maxTrackDurationSeconds;
+    if (query?.minTrackDurationSeconds) carry.minTrackDurationSeconds = query.minTrackDurationSeconds;
+
+    const attempts = [];
+    const seen = new Set();
+    const push = (q, note, repeatWindowDays = null) => {
+      const key = JSON.stringify([repeatWindowDays, Object.keys(q).sort().map((k) => [k, q[k]])]);
+      if (seen.has(key)) return;
+      seen.add(key);
+      attempts.push({ query: q, note, repeatWindowDays });
+    };
+    if (query) push({ ...carry, ...query }, null);
+    const genreKey = query?.genre ?? bestGenreMatch(String(descriptionText ?? ''), genreTags)?.tag ?? null;
+    if (genreKey) push({ ...carry, genre: genreKey }, `nadomestni žanrski izbor "${genreKey}"`);
+    push({ ...carry, recentlyAdded: true }, 'nadomestni splošni izbor (ves spletni katalog)');
+    // Last resort when the rotation windows have eaten the whole pool (the
+    // filler shares it): take the repeat-window hit rather than air an empty
+    // show. Loudly logged -- this is the one rung that can repeat a track
+    // inside repeatWindowDays.
+    push({ ...carry, recentlyAdded: true }, 'nadomestni izbor brez okna ponovitev (bazen izčrpan)', 0);
+
+    let firstError = null;
+    for (const attempt of attempts) {
+      try {
+        const result = await buildTrackQueue({
+          ...attempt.query,
+          targetDurationMinutes: durationMinutes,
+          repeatWindowDays: attempt.repeatWindowDays ?? brief.repeatWindowDays,
+          excludeArtists: cooldown.excludeArtists,
+          popularShare,
+          decadeSpread: config.autoRadio?.rules?.decadeSpread ?? true,
+          preferredGenres,
+        });
+        if (result.tracks.length === 0) {
+          firstError ??= Object.assign(new Error(`Track selection for "${id}" resolved zero tracks.`), { code: 'SELECTION_MISS' });
+          continue;
+        }
+        trackQueueResult = result;
+        if (attempt.note) {
+          log(`[${id}] izbor skladb: ${attempt.note} -- prvotne zahteve katalog ne more upoštevati.`);
+          debug.selectionFallback = attempt.note;
+        }
+        break;
+      } catch (err) {
+        if (!isSelectionMiss(err)) throw err;
+        firstError ??= err;
+      }
+    }
+    if (!trackQueueResult) throw Object.assign(firstError, { debug });
   }
   debug.trackQueueResult = {
     poolSize: trackQueueResult.poolSize,
@@ -155,7 +229,7 @@ export async function runAutoProducerPipeline({ id, descriptionText, durationMin
       // deliberately takes none of the auto rules, so it must not log a
       // misleading "skipped (null matches)" line just because a preference
       // happens to be configured for that part of the day.
-      (!query.smartBlock && preferredGenres.length > 0
+      (!query?.smartBlock && preferredGenres.length > 0
         ? debug.trackQueueResult.genreSteeringApplied
           ? `, genre steering applied ${debug.trackQueueResult.genrePoolBefore} -> ${debug.trackQueueResult.genrePoolMatched}`
           : `, genre steering skipped (${debug.trackQueueResult.genrePoolMatched} matches < ~${debug.trackQueueResult.genreNeededCount} needed)`
