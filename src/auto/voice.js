@@ -269,9 +269,15 @@ export async function synthesizeNoModelSpeech({ persona, slot, text, outPath, se
   } else if (mode === 'edge') {
     sourcePath = `${outPath}.edge-src.mp3`;
     // Transient network failure (this box's DNS/VPN blips) is the common
-    // case, not a dead endpoint -- retry a few times before the fallback.
+    // case, not a dead endpoint. The blips measured on this box last 30-60+
+    // seconds; the old 3x1.5s window (~4.5s) exhausted during almost every
+    // blip and dumped the segment to the robotic fallback -- the "half the
+    // announcer is garbled" report. Production runs up to 12h ahead, so a
+    // ~2 minute retry window is free: 7 attempts, backoff 3..30s.
+    const EDGE_ATTEMPTS = 7;
+    const EDGE_BACKOFF_MS = [3000, 6000, 12000, 20000, 25000, 30000];
     let edgeErr = null;
-    for (let attempt = 1; attempt <= 3; attempt++) {
+    for (let attempt = 1; attempt <= EDGE_ATTEMPTS; attempt++) {
       try {
         await synthesizeWithEdge(text, sourcePath, persona);
         wroteViaProvider = true;
@@ -279,9 +285,15 @@ export async function synthesizeNoModelSpeech({ persona, slot, text, outPath, se
         break;
       } catch (err) {
         edgeErr = err;
-        log(`voice/edge: synthesis failed (${err.message})${attempt < 3 ? ` -- retry ${attempt}/3` : ''}`);
+        log(`voice/edge: synthesis failed (${err.message})${attempt < EDGE_ATTEMPTS ? ` -- retry ${attempt}/${EDGE_ATTEMPTS}` : ''}`);
         fs.rmSync(sourcePath, { force: true });
-        if (attempt < 3) await new Promise((r) => setTimeout(r, 1500 * attempt));
+        if (attempt < EDGE_ATTEMPTS) {
+          // 429 = Microsoft throttles the endpoint: hammering the retries
+          // just extends the penalty. Wait it out instead (production runs
+          // 12h ahead -- patience is free).
+          const throttled = /429|Too Many/i.test(String(err?.message ?? ''));
+          await new Promise((r) => setTimeout(r, throttled ? 45000 : EDGE_BACKOFF_MS[attempt - 1]));
+        }
       }
     }
     if (edgeErr) {
@@ -302,6 +314,10 @@ export async function synthesizeNoModelSpeech({ persona, slot, text, outPath, se
       }
       if (!sourcePath) return false;
       wroteViaProvider = !fromClips;
+      // The robotic fallback keeps the show complete, but it sounds wrong on
+      // air -- record the segment so retryVoiceFallbacks() can replace it
+      // with real Edge voice once the network is healthy again.
+      recordVoiceFallback({ persona, slot, text, outPath, seed, track });
     }
   } else if (mode === 'pregenerated') {
     // Pre-generated clips are keyed by slot (+track for intro/recap-style
@@ -322,23 +338,89 @@ export async function synthesizeNoModelSpeech({ persona, slot, text, outPath, se
     // Normalize to the station's speech codec contract (pcm_s16le, 24kHz,
     // mono) so downstream concat/annotation logic is format-agnostic
     // (user-recorded clips stay untouched by the gain).
-    const tmp = `${outPath}.norm.wav`;
-    await execFileAsync('ffmpeg', [
-      '-y', '-i', sourcePath,
-      '-ar', '24000', '-ac', '1', '-c:a', 'pcm_s16le',
-      tmp,
-    ]);
-    const gain = fromClips ? null : (config.djDrops?.gain ?? 1);
-    if (gain && gain !== 1) {
-      const amplified = await applyGain(fs.readFileSync(tmp), gain, config.dataDir);
-      fs.writeFileSync(outPath, amplified);
-      fs.rmSync(tmp, { force: true });
-    } else {
-      fs.renameSync(tmp, outPath);
-    }
+    await normalizeSegmentToOut(sourcePath, outPath, fromClips);
   } finally {
     if (wroteViaProvider) fs.rmSync(sourcePath, { force: true });
   }
 
   return true;
+}
+
+// ---------------------------------------------------------------------------
+// deferred quality pass -- replacing robotic fallbacks with real Edge voice
+// ---------------------------------------------------------------------------
+
+// The espeak fallback keeps a show COMPLETE when Edge is unreachable, but it
+// sounds robotic on air ("pol super glas, pol popaceno"). Every fallback
+// segment is recorded to <dataDir>/voice-fallbacks.jsonl and
+// retryVoiceFallbacks() -- a scheduler job -- re-synthesizes those segments
+// with Edge whenever the network is healthy again, before the show airs.
+
+function voiceFallbackLedgerPath() {
+  return path.join(config.dataDir, 'voice-fallbacks.jsonl');
+}
+
+function recordVoiceFallback(entry) {
+  try {
+    fs.appendFileSync(voiceFallbackLedgerPath(), `${JSON.stringify({ ...entry, at: new Date().toISOString() })}\n`);
+    log(`voice: robotic fallback recorded for deferred Edge re-render (${path.basename(voiceFallbackLedgerPath())}).`);
+  } catch {
+    // The ledger is a quality optimization; never let it break rendering.
+  }
+}
+
+// The station's speech codec contract + djDrops gain -- shared by first
+// renders and retry re-renders so a replaced segment is byte-compatible
+// with its neighbors in the same show.
+async function normalizeSegmentToOut(sourcePath, outPath, fromClips) {
+  const tmp = `${outPath}.norm.wav`;
+  await execFileAsync('ffmpeg', [
+    '-y', '-i', sourcePath,
+    '-ar', '24000', '-ac', '1', '-c:a', 'pcm_s16le',
+    tmp,
+  ]);
+  const gain = fromClips ? null : (config.djDrops?.gain ?? 1);
+  if (gain && gain !== 1) {
+    const amplified = await applyGain(fs.readFileSync(tmp), gain, config.dataDir);
+    fs.writeFileSync(outPath, amplified);
+    fs.rmSync(tmp, { force: true });
+  } else {
+    fs.renameSync(tmp, outPath);
+  }
+}
+
+export async function retryVoiceFallbacks() {
+  const ledger = voiceFallbackLedgerPath();
+  if (!fs.existsSync(ledger)) return { pending: 0, replaced: 0 };
+  const lines = fs.readFileSync(ledger, 'utf8').split('\n').filter(Boolean);
+  const remaining = [];
+  const seen = new Set();
+  let replaced = 0;
+  for (const line of lines) {
+    let entry;
+    try {
+      entry = JSON.parse(line);
+    } catch {
+      continue; // a torn ledger line is not worth retrying
+    }
+    if (!entry?.outPath || !entry?.text || seen.has(entry.outPath)) continue;
+    seen.add(entry.outPath);
+    // Aired or cleaned-up segments are gone: drop the entry silently.
+    if (!fs.existsSync(entry.outPath)) continue;
+    const tmpSrc = `${entry.outPath}.edge-retry.mp3`;
+    try {
+      await synthesizeWithEdge(entry.text, tmpSrc, entry.persona);
+      await normalizeSegmentToOut(tmpSrc, entry.outPath, false);
+      replaced += 1;
+      log(`voice/retry: robotic fallback replaced with Edge voice (${entry.outPath}).`);
+    } catch (err) {
+      log(`voice/retry: Edge still unreachable (${err.message}) -- segment stays queued.`);
+      remaining.push(line);
+    } finally {
+      fs.rmSync(tmpSrc, { force: true });
+    }
+  }
+  if (remaining.length) fs.writeFileSync(ledger, `${remaining.join('\n')}\n`);
+  else fs.rmSync(ledger, { force: true });
+  return { pending: remaining.length, replaced };
 }

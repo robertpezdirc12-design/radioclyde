@@ -101,7 +101,12 @@ export async function applyGain(inputBuffer, gain, tmpDir) {
   const tmpOut = path.join(tmpDir, `.gain-out-${stamp}.wav`);
   fs.writeFileSync(tmpIn, inputBuffer);
   try {
-    await execFileAsync('ffmpeg', ['-y', '-i', tmpIn, '-filter:a', `volume=${gain}`, tmpOut]);
+    // A raw `volume=N` multiplies the waveform and CLIPS whatever exceeds
+    // full scale -- djDrops.gain=2 pushed TTS speech (+6 dB) hard against
+    // 0 dBFS and every loud word came out flat-topped ("popaceno"). The
+    // limiter catches only the peaks above -1 dBFS (level=false: no
+    // auto-boost compensation, transparent under threshold).
+    await execFileAsync('ffmpeg', ['-y', '-i', tmpIn, '-filter:a', `volume=${gain},alimiter=limit=0.891:attack=5:release=50:level=false`, tmpOut]);
     return fs.readFileSync(tmpOut);
   } finally {
     fs.rmSync(tmpIn, { force: true });

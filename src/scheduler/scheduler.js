@@ -28,6 +28,7 @@ import { producePromoClips } from './promoProducer.js';
 import { formatClockTick } from './formatClock.js';
 import { runAutocueScan } from './autocueScan.js';
 import { webInboxTick } from '../auto/webLibrary.js';
+import { retryVoiceFallbacks } from '../auto/voice.js';
 import { pushDispatchTick } from './pushDispatch.js';
 import { sampleNow } from '../analytics/listenerSamples.js';
 
@@ -201,6 +202,11 @@ export function startScheduler() {
   every(cadence(config.filler?.regenerateIntervalMinutes, 360), 'filler', generateFillerPlaylist);
   every(cadence(config.cleanup?.intervalMinutes, 360), 'cleanup', cleanupOldShows);
   every(cadence(config.backup?.intervalMinutes, 1440), 'backup', backupStation);
+  // Deferred Edge re-render of speech segments that fell back to the robotic
+  // provider during a network blip (voice-fallbacks.jsonl). Retries until
+  // Edge is reachable again; shows are produced up to 12h ahead, so the
+  // robotic stand-in is normally replaced long before airtime.
+  every(cadence(config.schedule?.voiceRetryIntervalMinutes, 20), 'voice_retry', retryVoiceFallbacks);
   // Hourly-archive retention (SUB/WAVE's day-granular prune): default
   // sweep once a day -- day-granular pruning needs no tighter cadence. ?.
   // + ?? like every other optional block: configs without an archive

@@ -96,7 +96,7 @@ function withTimeout(promise, ms, label) {
 
 // Synthesizes `text` with `persona`'s Edge voice and writes MP3 bytes to
 // `outPath`. Throws on any failure -- the caller owns fallback policy.
-export async function synthesizeWithEdge(text, outPath, persona) {
+async function synthesizeOnce(text, outPath, persona) {
   const voice = edgeVoiceForPersona(persona);
   const tts = new MsEdgeTTS();
   try {
@@ -110,4 +110,27 @@ export async function synthesizeWithEdge(text, outPath, persona) {
   } finally {
     try { tts.close?.(); } catch { /* socket already gone */ }
   }
+}
+
+// Microsoft throttles synthesis bursts: when several shows render voice at
+// the same time, the service closes the websocket mid-synthesis ("Stream
+// closed before the synthesis completed (no turn.end received)") and every
+// affected segment fell to the robotic fallback -- the "half the announcer
+// is garbled" report. Serialize ALL synthesis through one queue with a
+// minimum spacing between calls: the service sees a polite ~1 req/s stream
+// instead of a burst. Production runs 12h ahead, so the pacing costs nothing.
+const EDGE_SPACING_MS = 2000;
+let edgeChain = Promise.resolve();
+let edgeLastStart = 0;
+
+export function synthesizeWithEdge(text, outPath, persona) {
+  const task = edgeChain.then(async () => {
+    const wait = EDGE_SPACING_MS - (Date.now() - edgeLastStart);
+    if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+    edgeLastStart = Date.now();
+    return synthesizeOnce(text, outPath, persona);
+  });
+  // A failed call must not poison the chain for the next segment.
+  edgeChain = task.then(() => {}, () => {});
+  return task;
 }
