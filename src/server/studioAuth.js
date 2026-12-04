@@ -28,6 +28,7 @@ import { registerStudioPodcastRoutes } from './studioPodcastApi.js';
 import { registerStudioPushRoutes } from './studioPushApi.js';
 import { registerStudioArchivesApi } from './studioArchivesApi.js';
 import { registerStudioMcpApi } from './studioMcpApi.js';
+import { registerStudioDjApi } from './studioDjApi.js';
 
 const WRITE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
@@ -111,6 +112,12 @@ export async function registerStudioRoutes(fastify) {
     username: request.studioUser?.username ?? null,
     role: request.studioUser?.role ?? 'owner',
   }));
+
+  // Web DJ (Faza 3a): a dj uploads an audio file that airs through the
+  // EXISTING request.queue source -- no radio.liq change, no live mic.
+  // Required role is 'dj' (see lib/studioRoles.js): /api/dj is not on the
+  // owner-only list, so a dj may use it while viewers still cannot write.
+  registerStudioDjApi(fastify);
 
   registerStudioStaticRoutes(fastify);
   registerStudioShowsApi(fastify);

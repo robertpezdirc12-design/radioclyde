@@ -509,6 +509,33 @@ textarea {
   gap: 0.6rem;
 }
 
+/* Web DJ: enostaven obrazec, ena kolumna -- datoteka, dva neobvezna polja. */
+.dj-form {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+  max-width: 520px;
+}
+.dj-form label {
+  color: var(--muted);
+  font-size: 0.8rem;
+  margin-top: 8px;
+}
+.dj-form input[type="text"] { width: 100%; }
+.dj-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+}
+.dj-progress {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.dj-progress[hidden] { display: none; }
+#dj-status.is-ok { color: var(--live); }
+#dj-status.is-error { color: var(--danger); }
+
 /* Schedule grid */
 
 .view-hint {

@@ -70,6 +70,8 @@ backups/
 sample-data/history/
 sample-data/running/
 sample-data/web-inbox/
+# Web DJ uploads are runtime files (pruned after 7 days), never source.
+sample-data/dj-uploads/
 sample-data/web-tracks.json
 sample-data/now_playing.m3u
 sample-data/now_playing_state.json

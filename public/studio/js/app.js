@@ -4,19 +4,21 @@ import { startShowsView } from './shows.js';
 import { startScheduleView } from './schedule.js';
 import { startPromptsView } from './prompts.js';
 import { startRequestsView } from './requests.js';
+import { startWebDjView } from './webdj.js';
 import { startPollsView } from './polls.js';
 import { startLibraryView } from './library.js';
 import { startAnalyticsView } from './analytics.js';
 import { startVoiceView } from './voice.js';
 import { startDiagnosticsView } from './diagnostics.js';
 
-const VIEWS = ['on-air', 'shows', 'schedule', 'prompts', 'requests', 'polls', 'library', 'analytics', 'voice', 'diagnostics'];
+const VIEWS = ['on-air', 'shows', 'schedule', 'prompts', 'requests', 'webdj', 'polls', 'library', 'analytics', 'voice', 'diagnostics'];
 const STARTERS = {
   'on-air': startOnAirView,
   shows: startShowsView,
   schedule: startScheduleView,
   prompts: startPromptsView,
   requests: startRequestsView,
+  webdj: startWebDjView,
   polls: startPollsView,
   library: startLibraryView,
   analytics: startAnalyticsView,

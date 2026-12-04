@@ -70,6 +70,11 @@ config.paths = {
   pushSubscriptionsFile: path.join(config.dataDir, 'push', 'subscriptions.json'),
   pushSentLedgerFile: path.join(config.dataDir, 'push', 'sent.jsonl'),
   artCacheDir: path.join(config.dataDir, 'cache', 'art'),
+  // Web DJ uploads (server/studioDjApi.js): files a signed-in dj sends from
+  // the browser, kept OUTSIDE the Plex library so a stray upload can never
+  // become a permanent library track. Queued through Liquidsoap's existing
+  // request source -- no new playout path, no radio.liq change.
+  djUploadsDir: path.join(config.dataDir, 'dj-uploads'),
   // Persona system prompts + the script-review system prompt, split out of
   // this boot-time-loaded config.json into their own file so studio admin
   // edits take effect without a process restart -- see promptsUtil.js,

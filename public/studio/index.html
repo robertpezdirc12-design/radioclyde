@@ -20,6 +20,7 @@
         <li><a href="#shows" data-view="shows">Oddaje</a></li>
         <li><a href="#schedule" data-view="schedule">Spored</a></li>
         <li><a href="#requests" data-view="requests">Zahtevki</a></li>
+        <li><a href="#webdj" data-view="webdj">Web DJ</a></li>
         <li><a href="#polls" data-view="polls">Ankete</a></li>
         <li class="nav-group">Vsebina</li>
         <li><a href="#prompts" data-view="prompts">Osebje</a></li>
@@ -159,6 +160,28 @@
 
       <div id="schedule-popover" class="schedule-popover" hidden></div>
       <div id="schedule-toast" class="schedule-toast" hidden></div>
+
+      <section id="view-webdj" class="view" hidden>
+        <h1>Web DJ</h1>
+        <p class="view-hint">Pošlji zvočno datoteko z računalnika &mdash; zaigra na naslednji meji skladbe, prek obstoječe vrste zahtevkov. To ni mikrofon v živo: postaja ostaja pri vnaprej pripravljenih segmentih.</p>
+        <div class="card">
+          <h2>Naloži datoteko</h2>
+          <div class="dj-form">
+            <label for="dj-file">Zvočna datoteka (MP3, FLAC, OGG, M4A, WAV; največ 25 MB)</label>
+            <input id="dj-file" type="file" accept="audio/mpeg,audio/mp3,audio/flac,audio/ogg,audio/mp4,audio/wav,.mp3,.flac,.ogg,.m4a,.wav">
+            <label for="dj-title">Naslov (neobvezno)</label>
+            <input id="dj-title" type="text" maxlength="200" placeholder="Pusti prazno za ime datoteke">
+            <label for="dj-artist">Izvajalec (neobvezno)</label>
+            <input id="dj-artist" type="text" maxlength="200" placeholder="Web DJ">
+            <div class="dj-actions">
+              <button id="dj-submit" type="button" class="btn-primary">Pošlji v vrsto</button>
+              <span class="dj-progress" id="dj-progress" hidden></span>
+            </div>
+          </div>
+          <p class="view-hint" id="dj-status" role="status"></p>
+          <p class="view-hint">Naloge niso del knjižnice, se ne scrobblajo v Plex in se po 7 dneh samodejno počistijo.</p>
+        </div>
+      </section>
 
       <section id="view-prompts" class="view" hidden>
         <h1>Osebje (personas)</h1>
