@@ -533,6 +533,9 @@ textarea {
   font-size: 0.82rem;
 }
 .dj-progress[hidden] { display: none; }
+/* .view-hint ima negativen zgornji odmik (za naslove), kar bi tu potisnilo
+   sporočilo pod gumb. Status potrebuje svoj, pozitiven odmik. */
+#dj-status { margin: 12px 0 14px; }
 #dj-status.is-ok { color: var(--live); }
 #dj-status.is-error { color: var(--danger); }
 
