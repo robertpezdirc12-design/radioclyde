@@ -35,7 +35,7 @@ export async function loadVoice() {
 
   const summary = el('voice-summary');
   summary.replaceChildren(
-    kv('Active mode', v.mode, 'accent'),
+    kv('Aktivni način', v.mode, 'accent'),
     kv('Known modes', v.knownModes.join(', ')),
     kv('Edge default voice', v.edge?.defaultVoice ?? '—'),
     kv('Edge fallback', v.edge?.fallback ?? '—'),

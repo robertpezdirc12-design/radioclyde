@@ -53,7 +53,7 @@ function row(r) {
   when.textContent = fmtWhen(r.createdAt);
 
   const type = document.createElement('td');
-  type.textContent = r.type === 'dedication' ? 'Dedication' : 'Request';
+  type.textContent = r.type === 'dedication' ? 'Posvetilo' : 'Zahteva';
 
   const track = document.createElement('td');
   track.textContent = [r.artist, r.title].filter(Boolean).join(' — ') || '—';
@@ -81,7 +81,7 @@ function row(r) {
     const approve = document.createElement('button');
     approve.className = 'btn btn-small';
     approve.type = 'button';
-    approve.textContent = 'Approve';
+    approve.textContent = 'Odobri';
     approve.addEventListener('click', () => moderate(r.id, 'approved'));
     actions.appendChild(approve);
   }
@@ -90,7 +90,7 @@ function row(r) {
     reject.className = 'btn btn-small btn-danger';
     reject.type = 'button';
     reject.style.marginLeft = '6px';
-    reject.textContent = 'Reject';
+    reject.textContent = 'Zavrni';
     reject.addEventListener('click', () => moderate(r.id, 'rejected'));
     actions.appendChild(reject);
   }
@@ -99,8 +99,8 @@ function row(r) {
     queueBtn.className = 'btn btn-small';
     queueBtn.type = 'button';
     queueBtn.style.marginLeft = '6px';
-    queueBtn.textContent = 'Queue';
-    queueBtn.title = 'Push onto Liquidsoap\'s request queue -- airs at the next track boundary';
+    queueBtn.textContent = 'V vrsto';
+    queueBtn.title = 'Dodaj v zahtevno vrsto Liquidsoap -- predvajano na naslednji meji skladbe';
     queueBtn.addEventListener('click', () => queue(r.id));
     actions.appendChild(queueBtn);
   }

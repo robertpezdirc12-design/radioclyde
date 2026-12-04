@@ -133,7 +133,7 @@ export async function loadDiagnostics() {
   if (!Object.keys(d.logs ?? {}).length) {
     const p = document.createElement('p');
     p.className = 'empty-note';
-    p.textContent = 'No log lines yet (fresh deploy or empty logs).';
+    p.textContent = 'Še ni vrstic dnevnika (sveža namestitev ali prazni dnevniki).';
     logs.appendChild(p);
   }
 }

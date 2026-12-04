@@ -96,10 +96,10 @@ function renderChart(container, series) {
 function chartEmptyReason(data) {
   const { series, ledger } = data;
   if (ledger.samples === 0) {
-    return 'No samples yet -- the sampler runs once a minute and needs Icecast to answer at least once. This view fills in as the station runs.';
+    return 'Še ni vzorcev -- vzorčevalnik teče enkrat na minuto in potrebuje vsaj en odziv Icecasta. Prikaz se polni, ko postaja obratuje.';
   }
   if (series.buckets.every((b) => b.listeners === null)) {
-    return `All ${series.gaps} sample(s) in this window are gaps (Icecast not answering). Fix the stream first -- the chart shows nothing rather than inventing a line.`;
+    return `Vseh ${series.gaps} vzorcev v tem oknu so vrzeli (Icecast ne odgovarja). Najprej popravi tok -- graf ne izmišlja črte, zato prikazuje praznino.`;
   }
   return null;
 }
@@ -112,28 +112,28 @@ function renderSummary(data) {
       ? String(cur.listeners)
       : 'unknown (Icecast not answering)';
   s.replaceChildren(
-    kv('Now (live probe)', curValue, cur.reachable && cur.healthy ? 'ok' : 'bad'),
-    kv('Peak in window', data.peak !== null && data.peak !== undefined ? String(data.peak) : 'no valid sample in window',
+    kv('Zdaj (neposredna meritev)', curValue, cur.reachable && cur.healthy ? 'ok' : 'bad'),
+    kv('Vrh v oknu', data.peak !== null && data.peak !== undefined ? String(data.peak) : 'ni veljavnega vzorca v oknu',
       data.peak !== null && data.peak !== undefined ? 'ok' : 'warn'),
-    kv('Peak (ledger lifetime)', data.peakAllTime !== null && data.peakAllTime !== undefined
+    kv('Vrh (celoten dnevnik)', data.peakAllTime !== null && data.peakAllTime !== undefined
       ? String(data.peakAllTime)
       : 'none yet',
       data.peakAllTime !== null && data.peakAllTime !== undefined ? 'ok' : 'warn'),
-    kv('Samples in ledger', String(data.ledger.samples)),
-    kv('Of which gaps', String(data.ledger.gapSamples), data.ledger.gapSamples > 0 ? 'warn' : 'ok'),
-    kv('Oldest sample', fmtWhen(data.ledger.oldestTs)),
-    kv('Newest sample', fmtWhen(data.ledger.newestTs)),
-    kv('Sampling cadence', `${data.sampler.intervalMinutes} min`),
-    kv('Ledger cap', `${data.sampler.maxEntries} entries (${data.sampler.ledgerPath})`)
+    kv('Vzorcev v dnevniku', String(data.ledger.samples)),
+    kv('Od tega vrzeli', String(data.ledger.gapSamples), data.ledger.gapSamples > 0 ? 'warn' : 'ok'),
+    kv('Najstarejši vzorec', fmtWhen(data.ledger.oldestTs)),
+    kv('Najnovejši vzorec', fmtWhen(data.ledger.newestTs)),
+    kv('Kadenca vzorčenja', `${data.sampler.intervalMinutes} min`),
+    kv('Omejitev dnevnika', `${data.sampler.maxEntries} vnosov (${data.sampler.ledgerPath})`)
   );
 
   const m = el('analytics-method');
   m.replaceChildren(
-    kv('Impact window', `${data.impact.windowHours} h`),
-    kv('Min samples per play', String(data.impact.minSamples)),
-    kv('Min time coverage', `${Math.round(data.impact.minCoverage * 100)}% of the track`),
-    kv('Tracks measured', String(data.impact.measuredTracks), data.impact.measuredTracks ? 'ok' : 'warn'),
-    kv('Plays unmeasurable', String(
+    kv('Okno vpliva', `${data.impact.windowHours} h`),
+    kv('Najmanj vzorcev na predvajanje', String(data.impact.minSamples)),
+    kv('Minimalna časovna pokritost', `${Math.round(data.impact.minCoverage * 100)}% skladbe`),
+    kv('Izmerjenih skladb', String(data.impact.measuredTracks), data.impact.measuredTracks ? 'ok' : 'warn'),
+    kv('Neizmerljivih predvajanj', String(
       data.impact.skipped.noDuration + data.impact.skipped.noData + data.impact.skipped.tooFewSamples + data.impact.skipped.thinCoverage
     ))
   );
@@ -163,18 +163,18 @@ function renderImpact(data) {
   empty.hidden = rows.length > 0;
   if (!rows.length) {
     empty.textContent =
-      'No track impact measured yet. A play becomes measurable only when at least ' +
-      `${data.impact.minSamples} Icecast samples cover ${Math.round(data.impact.minCoverage * 100)}% of its duration. ` +
-      'This fills in as the sampler and the station run together.';
+      'Vpliv skladbe še ni izmerjen. Predvajanje postane merljivo šele, ko je vsaj ' +
+      `${data.impact.minSamples} vzorcev Icecasta pokrije ${Math.round(data.impact.minCoverage * 100)}% njenega trajanja. ` +
+      'Prikaz se izpolni, ko vzorčevalnik in postaja delujeta skupaj.';
   }
   const sk = data.impact.skipped;
   const total = sk.noDuration + sk.noData + sk.tooFewSamples + sk.thinCoverage;
   skippedNote.hidden = total === 0;
   if (total > 0) {
     skippedNote.textContent =
-      `Unmeasurable plays (counted, never hidden): ${sk.noDuration} without duration, ` +
-      `${sk.noData} during Icecast outages, ${sk.tooFewSamples} with too few samples, ` +
-      `${sk.thinCoverage} with too little time coverage.`;
+      `Neizmerljiva predvajanja (šteta, nikoli skrita): ${sk.noDuration} brez trajanja, ` +
+      `${sk.noData} med izpadi Icecasta, ${sk.tooFewSamples} s premalo vzorci, ` +
+      `${sk.thinCoverage} s premajhno časovno pokritostjo.`;
   }
 }
 

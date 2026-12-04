@@ -3,8 +3,10 @@
 // config.json, so `node --test test/` failed on every clean checkout (no
 // config.json -> importing src/config/index.js throws). Everything a test
 // needs is generated here: a repo-root config.json written fresh (any
-// pre-existing one is backed up and restored on exit -- node --test runs each
-// file in its own process, so this is safe), a per-file dataDir under
+// pre-existing one is backed up and restored on exit, on SIGINT/SIGTERM, and
+// self-healed on the next run if a previous process was killed before either
+// hook ran -- node --test runs each file in its own process, so this is safe),
+// a per-file dataDir under
 // data/test-<name>/ (already gitignored via data/), and tiny valid WAV
 // fixtures for library/playlist tests -- no ffmpeg, no network, no real music.
 import fs from 'node:fs';
@@ -25,6 +27,22 @@ export function repoRoot() {
 // module load). Returns the config object it wrote.
 export function setupTestConfig(testName, overrides = {}) {
   const backupPath = `${CONFIG_PATH}.test-backup`;
+
+  // SELF-HEAL: a previous test process may have been killed before its exit
+  // hook ran (tool timeout, SIGTERM, power loss). In that case config.json
+  // still holds that test's config and backupPath holds the real station
+  // config -- restoring it here, BEFORE we snapshot the "original" for THIS
+  // run, prevents a test config from being backed up as if it were real and
+  // keeps the station runnable after any interrupted suite.
+  if (fs.existsSync(backupPath)) {
+    try {
+      fs.writeFileSync(CONFIG_PATH, fs.readFileSync(backupPath, 'utf8'));
+      fs.rmSync(backupPath, { force: true });
+    } catch {
+      /* best-effort: a following successful run will try again */
+    }
+  }
+
   let hadExisting = false;
   let original = null;
   if (fs.existsSync(CONFIG_PATH)) {
@@ -82,7 +100,7 @@ export function setupTestConfig(testName, overrides = {}) {
     );
   }
 
-  process.on('exit', () => {
+  const restore = () => {
     if (restored) return;
     restored = true;
     try {
@@ -92,7 +110,26 @@ export function setupTestConfig(testName, overrides = {}) {
     } catch {
       /* best-effort restore */
     }
-  });
+  };
+
+  // Node's 'exit' event does NOT fire on SIGTERM/SIGINT (only on a normal
+  // process exit or process.exit()). An external timeout -- exactly what
+  // happened to the full suite on 2026-12-04 -- kills the process with
+  // SIGTERM, so without these handlers config.json stayed as the test's
+  // config and the live station pointed at data/test-<name>.
+  process.on('exit', restore);
+  for (const signal of ['SIGTERM', 'SIGINT']) {
+    const onSignal = () => {
+      restore();
+      // Drop THIS listener before re-raising: otherwise the second signal
+      // would call this same handler again and loop forever. With no listener
+      // left, Node applies the default action and exits with the conventional
+      // signal status.
+      process.removeListener(signal, onSignal);
+      process.kill(process.pid, signal);
+    };
+    process.on(signal, onSignal);
+  }
 
   return config;
 }

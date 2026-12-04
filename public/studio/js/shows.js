@@ -114,7 +114,7 @@ async function openEditor(id) {
   deleteButton.hidden = !id;
   idField.disabled = Boolean(id);
   if (id) {
-    editorTitleEl.textContent = `Edit "${id}"`;
+    editorTitleEl.textContent = `Uredi "${id}"`;
     try {
       const fields = await api(`/api/shows/${encodeURIComponent(id)}`);
       fillForm(fields);
@@ -125,7 +125,7 @@ async function openEditor(id) {
       showList();
     }
   } else {
-    editorTitleEl.textContent = 'New show';
+    editorTitleEl.textContent = 'Nova oddaja';
     fillForm({});
   }
 }
@@ -165,7 +165,7 @@ formEl.addEventListener('submit', async (event) => {
       const id = idField.value.trim();
       await api('/api/shows', { method: 'POST', body: { id, ...fields } });
     }
-    setMessage('Saved.');
+    setMessage('Shranjeno.');
     await loadShows();
   } catch (err) {
     setMessage(err.message, true);
@@ -174,7 +174,7 @@ formEl.addEventListener('submit', async (event) => {
 
 deleteButton.addEventListener('click', async () => {
   if (!editingId) return;
-  if (!confirm(`Delete show "${editingId}"? It will also be removed from the schedule. This cannot be undone.`)) return;
+  if (!confirm(`Izbriši oddajo "${editingId}"? Odstranjena bo tudi iz sporeda. Tega ni mogoče razveljaviti.`)) return;
   try {
     await api(`/api/shows/${encodeURIComponent(editingId)}`, { method: 'DELETE' });
     showList();

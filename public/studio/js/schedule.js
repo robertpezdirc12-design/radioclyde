@@ -258,7 +258,7 @@ function makeBlock(weekday, occ) {
 
   const handle = document.createElement('div');
   handle.className = 'schedule-block-handle';
-  handle.title = 'Drag to move';
+  handle.title = 'Povleci za premik';
   handle.textContent = '⋮⋮';
 
   const body = document.createElement('div');
@@ -325,11 +325,11 @@ function openEditPopover(weekday, occ, anchorRect) {
   const saveButton = document.createElement('button');
   saveButton.type = 'button';
   saveButton.className = 'btn btn-primary';
-  saveButton.textContent = 'Save';
+  saveButton.textContent = 'Shrani';
   const deleteButton = document.createElement('button');
   deleteButton.type = 'button';
   deleteButton.className = 'btn btn-danger';
-  deleteButton.textContent = 'Delete';
+  deleteButton.textContent = 'Izbriši';
   actions.append(saveButton, deleteButton);
   body.appendChild(actions);
 
@@ -339,7 +339,7 @@ function openEditPopover(weekday, occ, anchorRect) {
 
   saveButton.addEventListener('click', async () => {
     if (select.value === occ.id) return closePopover();
-    messageEl.textContent = 'Saving...';
+    messageEl.textContent = 'Shranjujem …';
     try {
       await api(`/api/schedule/${weekday}/${timeKeyOf(occ.startTime)}`, {
         method: 'PATCH',
@@ -354,7 +354,7 @@ function openEditPopover(weekday, occ, anchorRect) {
   });
 
   deleteButton.addEventListener('click', async () => {
-    if (!confirm(`Remove "${showTitles[occ.id] ?? occ.id}" from ${DAY_LABELS[weekday]} ${occ.startTime}?`)) return;
+    if (!confirm(`Odstrani "${showTitles[occ.id] ?? occ.id}" iz ${DAY_LABELS[weekday]} ob ${occ.startTime}?`)) return;
     try {
       await api(`/api/schedule/${weekday}/${timeKeyOf(occ.startTime)}`, { method: 'DELETE' });
       closePopover();
@@ -370,7 +370,7 @@ function openEditPopover(weekday, occ, anchorRect) {
 
 function openAddPopover(weekday, startTime, clientX, clientY) {
   const title = document.createElement('strong');
-  title.textContent = `Add to ${DAY_LABELS[weekday]}`;
+  title.textContent = `Dodaj v ${DAY_LABELS[weekday]}`;
 
   const body = document.createElement('div');
   body.style.display = 'flex';
@@ -382,7 +382,7 @@ function openAddPopover(weekday, startTime, clientX, clientY) {
   durationInput.type = 'number';
   durationInput.min = '1';
   durationInput.value = '30';
-  durationInput.placeholder = 'Duration (minutes)';
+  durationInput.placeholder = 'Trajanje (minute)';
   body.append(select, durationInput);
 
   const actions = document.createElement('div');
@@ -390,7 +390,7 @@ function openAddPopover(weekday, startTime, clientX, clientY) {
   const addButton = document.createElement('button');
   addButton.type = 'button';
   addButton.className = 'btn btn-primary';
-  addButton.textContent = 'Add';
+  addButton.textContent = 'Dodaj';
   actions.appendChild(addButton);
   body.appendChild(actions);
 
@@ -399,7 +399,7 @@ function openAddPopover(weekday, startTime, clientX, clientY) {
   body.appendChild(messageEl);
 
   addButton.addEventListener('click', async () => {
-    messageEl.textContent = 'Adding...';
+    messageEl.textContent = 'Dodajam …';
     try {
       await api(`/api/schedule/${weekday}`, {
         method: 'POST',
