@@ -20,6 +20,7 @@ import { recordFillerPlays } from '../scheduler/fillerRotation.js';
 import { occurrenceDir } from '../scheduler/scheduleUtil.js';
 import { getListenerCount } from '../icecast/listeners.js';
 import { pushNowPlaying } from '../broadcast/nowPlayingPush.js';
+import { pushTrackWebhook } from '../broadcast/webhooks.js';
 import { submitScrobbles } from '../broadcast/scrobble.js';
 
 const log = createLogger('station');
@@ -368,6 +369,12 @@ async function main() {
   // what is actually playing); Discord hears only curated show tracks, so
   // the community channel isn't spammed by the filler rotation itself.
   await pushNowPlaying({ track, isFiller });
+
+  // Generic owner-configured webhooks (config.broadcast.webhooks). Separate
+  // from the two fixed integrations above so their pinned call counts stay
+  // untouched; like them it never throws, so a dead endpoint cannot fail
+  // this scrobble process.
+  await pushTrackWebhook(track, { isFiller });
 }
 
 main().catch((err) => {

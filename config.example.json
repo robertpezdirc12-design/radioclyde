@@ -219,7 +219,8 @@
   "broadcast": {
     "tuneIn": null,
     "discordWebhook": null,
-    "publicStreamUrl": null
+    "publicStreamUrl": null,
+    "webhooks": []
   },
   "scrobble": {
     "lastfm": {
