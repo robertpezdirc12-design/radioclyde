@@ -3,34 +3,41 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Studio</title>
+  <title>Radio Markec &mdash; Studio</title>
   <link rel="stylesheet" href="/studio/style.css">
 </head>
 <body>
   <div class="shell">
     <nav class="sidebar">
-      <div class="brand">RADIOCLYDE<br><span>STUDIO</span></div>
+      <div class="brand">RADIO MARKEC<br><span>STUDIO</span></div>
+      <!-- Skupine: deset ravnih vnosov je bilo težko pregledati. Podatkovni
+           atributi data-view ostajajo ENaki (app.js jih uporablja za aktivno
+           oznako), spremenimo samo vidne oznake in razporeditev. -->
       <ul class="nav-list">
-        <li><a href="#on-air" data-view="on-air">On Air</a></li>
-        <li><a href="#shows" data-view="shows">Shows</a></li>
-        <li><a href="#schedule" data-view="schedule">Schedule</a></li>
-        <li><a href="#prompts" data-view="prompts">Osebje</a></li>
-        <li><a href="#requests" data-view="requests">Requests</a></li>
+        <li class="nav-group">Oddajanje</li>
+        <li><a href="#on-air" data-view="on-air">Na etru</a></li>
+        <li><a href="#shows" data-view="shows">Oddaje</a></li>
+        <li><a href="#schedule" data-view="schedule">Spored</a></li>
+        <li><a href="#requests" data-view="requests">Zahtevki</a></li>
         <li><a href="#polls" data-view="polls">Ankete</a></li>
-        <li><a href="#library" data-view="library">Library</a></li>
-        <li><a href="#analytics" data-view="analytics">Analytics</a></li>
-        <li><a href="#voice" data-view="voice">Voice</a></li>
-        <li><a href="#diagnostics" data-view="diagnostics">Diagnostics</a></li>
+        <li class="nav-group">Vsebina</li>
+        <li><a href="#prompts" data-view="prompts">Osebje</a></li>
+        <li><a href="#library" data-view="library">Knjižnica</a></li>
+        <li><a href="#voice" data-view="voice">Glas</a></li>
+        <li class="nav-group">Sistem</li>
+        <li><a href="#analytics" data-view="analytics">Analitika</a></li>
+        <li><a href="#diagnostics" data-view="diagnostics">Diagnostika</a></li>
       </ul>
+      <a class="sidebar-back" href="/" title="Odpri poslušalski vmesnik">&#8592; Poslušalec</a>
     </nav>
 
     <main class="content">
       <section id="view-on-air" class="view">
-        <h1>On Air</h1>
+        <h1>Na etru</h1>
         <div class="card on-air-card">
           <div class="on-air-status">
             <span id="status-dot" class="status-dot status-idle"></span>
-            <span id="status-label">Loading...</span>
+            <span id="status-label">Nalagam &hellip;</span>
             <span id="listener-count" class="listener-count"></span>
           </div>
           <div class="on-air-main">
@@ -49,19 +56,19 @@
             </div>
           </div>
           <div class="on-air-actions">
-            <button id="skip-button" type="button" class="btn" disabled>Skip</button>
-            <button id="force-next-button" type="button" class="btn btn-primary">Force Next Show</button>
+            <button id="skip-button" type="button" class="btn" disabled>Preskoči</button>
+            <button id="force-next-button" type="button" class="btn btn-primary">Takoj naslednja oddaja</button>
             <span id="on-air-action-message" class="action-message"></span>
           </div>
         </div>
 
         <div class="columns">
           <div class="card">
-            <h2>Upcoming</h2>
+            <h2>Naslednje oddaje</h2>
             <ul id="upcoming-list" class="data-list"></ul>
           </div>
           <div class="card">
-            <h2>Recently played</h2>
+            <h2>Nedavno predvajano</h2>
             <ul id="history-list" class="data-list"></ul>
           </div>
         </div>
@@ -69,15 +76,15 @@
 
       <section id="view-shows" class="view" hidden>
         <div id="shows-list-view">
-          <h1>Shows</h1>
+          <h1>Oddaje</h1>
           <div class="toolbar">
             <input id="shows-search" type="search" placeholder="Search shows...">
-            <button id="new-show-button" type="button" class="btn btn-primary">New Show</button>
+            <button id="new-show-button" type="button" class="btn btn-primary">Nova oddaja</button>
           </div>
           <div class="card">
             <table class="data-table">
               <thead>
-                <tr><th>Title</th><th>Id</th><th>Personas</th><th>Segments</th><th>Duration</th><th></th></tr>
+                <tr><th>Naslov</th><th>Id</th><th>Osebe</th><th>Segmenti</th><th>Trajanje</th><th></th></tr>
               </thead>
               <tbody id="shows-table-body"></tbody>
             </table>
@@ -94,30 +101,30 @@
         </div>
 
         <div id="show-editor-view" hidden>
-          <button id="back-to-shows-button" type="button" class="back-button">&larr; Back to Shows</button>
-          <h1 id="show-editor-title">Edit show</h1>
+          <button id="back-to-shows-button" type="button" class="back-button">&larr; Nazaj na oddaje</button>
+          <h1 id="show-editor-title">Uredi oddajo</h1>
           <div class="card show-editor">
             <form id="show-editor-form">
-              <label>Id (slug)<input id="field-id" name="id" pattern="[a-zA-Z0-9_-]+" required></label>
-              <label>Title<input id="field-title" name="title" required></label>
-              <label>Duration (minutes, documentation only)<input id="field-duration" name="durationMinutes" type="number" min="1"></label>
-              <label>Personas (comma-separated, first is primary host)<input id="field-personas" name="personas" required></label>
+              <label>Id (kratka oznaka)<input id="field-id" name="id" pattern="[a-zA-Z0-9_-]+" required></label>
+              <label>Naslov<input id="field-title" name="title" required></label>
+              <label>Trajanje (minute, samo za dokumentacijo)<input id="field-duration" name="durationMinutes" type="number" min="1"></label>
+              <label>Osebe (z vejico, prva je glavni voditelj)<input id="field-personas" name="personas" required></label>
               <label class="checkbox-row">
-                <span>Segments</span>
-                <span><label><input type="checkbox" id="field-segment-quiz" value="quiz"> Quiz</label>
-                <label><input type="checkbox" id="field-segment-weather" value="weather"> Weather</label></span>
+                <span>Segmenti</span>
+                <span><label><input type="checkbox" id="field-segment-quiz" value="quiz"> Kviz</label>
+                <label><input type="checkbox" id="field-segment-weather" value="weather"> Vreme</label></span>
               </label>
-              <label>Repeat window (days, optional)<input id="field-repeat" name="repeatWindowDays" type="number" min="1"></label>
-              <label>Description<textarea id="field-description" rows="3"></textarea></label>
-              <label>Hosts<textarea id="field-hosts" rows="3"></textarea></label>
-              <label>Track Selection<textarea id="field-trackSelection" rows="6" required></textarea></label>
-              <label>Tone<textarea id="field-tone" rows="3"></textarea></label>
-              <label>Track moves<textarea id="field-trackMoves" rows="3"></textarea></label>
-              <label>Quiz<textarea id="field-quiz" rows="3"></textarea></label>
-              <label>Weather<textarea id="field-weather" rows="3"></textarea></label>
+              <label>Okno ponovitev (dni, opcijsko)<input id="field-repeat" name="repeatWindowDays" type="number" min="1"></label>
+              <label>Opis<textarea id="field-description" rows="3"></textarea></label>
+              <label>Voditelji<textarea id="field-hosts" rows="3"></textarea></label>
+              <label>Izbira skladb<textarea id="field-trackSelection" rows="6" required></textarea></label>
+              <label>Ton<textarea id="field-tone" rows="3"></textarea></label>
+              <label>Premiki skladb<textarea id="field-trackMoves" rows="3"></textarea></label>
+              <label>Kviz<textarea id="field-quiz" rows="3"></textarea></label>
+              <label>Vreme<textarea id="field-weather" rows="3"></textarea></label>
               <div class="form-actions">
-                <button type="submit" class="btn btn-primary">Save</button>
-                <button type="button" id="delete-show-button" class="btn btn-danger">Delete</button>
+                <button type="submit" class="btn btn-primary">Shrani</button>
+                <button type="button" id="delete-show-button" class="btn btn-danger">Izbriši</button>
                 <span id="show-editor-message" class="action-message"></span>
               </div>
             </form>
@@ -126,8 +133,8 @@
       </section>
 
       <section id="view-schedule" class="view" hidden>
-        <h1>Schedule</h1>
-        <p class="view-hint">Drag the &#8942;&#8942; handle to move a show &mdash; drop it on another to swap them, or into empty space to move it there (the gap it leaves closes up). Drag its bottom edge to resize. Click a show's name to reassign or delete it, click empty space to add one. The grid is the weekly TEMPLATE &mdash; single dates that break out of it live in the Datumi list below.</p>
+        <h1>Spored</h1>
+        <p class="view-hint">Povleci ročico &#8942;&#8942; za premik oddaje &mdash; spusti jo na drugo, da ju zamenjaš, ali v prazen prostor, da jo tja premakneš (vrzel se zapre). Povleci spodnji rob za spremembo trajanja. Klikni ime oddaje za preporeditev ali izbris, klikni prazen prostor za dodajanje. Mreža je tedenska PREDLOGA &mdash; posamični datumi, ki odstopajo, so v seznamu Datumi spodaj.</p>
         <div class="card">
           <div class="schedule-scroll" id="schedule-scroll">
             <div id="schedule-grid" class="schedule-grid"></div>
@@ -168,21 +175,21 @@
       </section>
 
       <section id="view-requests" class="view" hidden>
-        <h1>Requests &amp; dedications</h1>
-        <p class="view-hint">Listener submissions from POST /api/requests. Approve or reject with a note -- the listener's status check shows exactly what you set here, nothing more.</p>
+        <h1>Zahtevki in posvetila</h1>
+        <p class="view-hint">Poslali so jih poslušalci prek POST /api/requests. Odobri ali zavrni z opombo &mdash; poslušalec pri preverjanju statusa vidi natanko to, kar nastaviš tukaj, nič več.</p>
         <div class="toolbar">
           <select id="requests-filter" class="input-inline">
-            <option value="">All statuses</option>
-            <option value="pending">Pending</option>
-            <option value="approved">Approved</option>
-            <option value="rejected">Rejected</option>
+            <option value="">Vsi statusi</option>
+            <option value="pending">V čakanju</option>
+            <option value="approved">Odobreno</option>
+            <option value="rejected">Zavrnjeno</option>
           </select>
-          <button id="requests-refresh" type="button" class="btn">Refresh</button>
+          <button id="requests-refresh" type="button" class="btn">Osveži</button>
         </div>
         <div class="card">
           <table class="data-table">
             <thead>
-              <tr><th>Received</th><th>Type</th><th>Track</th><th>Message</th><th>From</th><th>IP</th><th>Status</th><th>Actions</th></tr>
+              <tr><th>Prejeto</th><th>Vrsta</th><th>Skladba</th><th>Sporočilo</th><th>Od</th><th>IP</th><th>Status</th><th>Dejanja</th></tr>
             </thead>
             <tbody id="requests-table-body"></tbody>
           </table>
@@ -228,15 +235,15 @@
       </section>
 
       <section id="view-library" class="view" hidden>
-        <h1>Music library &amp; rotation</h1>
+        <h1>Glasbena knjižnica in rotacija</h1>
         <div class="columns">
           <div class="card">
-            <h2>Rotation health</h2>
+            <h2>Zdravje rotacije</h2>
             <div id="rotation-summary" class="kv-list"></div>
-            <p class="view-hint">Repeat offenders are computed from the real aired history (history/aired.jsonl) inside the rotation window -- the same evidence the hourly-repeat audit used.</p>
+            <p class="view-hint">Ponavljajoči se izvajalci so izračunani iz resnične zgodovine predvajanja (history/aired.jsonl) znotraj okna rotacije &mdash; isti dokazi, ki jih uporablja urna revizija ponovitev.</p>
           </div>
           <div class="card">
-            <h2>Recently played</h2>
+            <h2>Nedavno predvajano</h2>
             <ul id="rotation-history" class="data-list"></ul>
           </div>
         </div>
@@ -249,7 +256,7 @@
           <p class="view-hint" id="library-note" hidden></p>
           <table class="data-table">
             <thead>
-              <tr><th>Artist</th><th>Title</th><th>Album</th><th>Genres</th><th>Duration</th></tr>
+              <tr><th>Izvajalec</th><th>Naslov</th><th>Album</th><th>Žanri</th><th>Trajanje</th></tr>
             </thead>
             <tbody id="library-table-body"></tbody>
           </table>
@@ -257,36 +264,36 @@
       </section>
 
       <section id="view-analytics" class="view" hidden>
-        <h1>Analytics</h1>
-        <p class="view-hint">Audience truth from two ledgers: listener samples (Icecast status polled every minute; outages are stored as gaps, never interpolated) and the real aired history. &Delta; compares the first and last sample inside a track's window &mdash; a correlation, never proof of causality.</p>
+        <h1>Analitika</h1>
+        <p class="view-hint">Resnična slika občinstva iz dveh dnevnikov: vzorci poslušalcev (status Icecasta vsako minuto; izpadi so shranjeni kot vrzeli, nikoli interpolirani) in resnična zgodovina predvajanja. &Delta; primerja prvi in zadnji vzorec znotraj okna skladbe &mdash; korelacija, ne dokaz vzročnosti.</p>
         <div class="toolbar">
           <select id="analytics-range" class="input-inline">
-            <option value="24">Last 24 hours</option>
-            <option value="72">Last 3 days</option>
-            <option value="168">Last 7 days</option>
+            <option value="24">Zadnjih 24 ur</option>
+            <option value="72">Zadnji 3 dnevi</option>
+            <option value="168">Zadnjih 7 dni</option>
           </select>
-          <button id="analytics-refresh" type="button" class="btn">Refresh</button>
+          <button id="analytics-refresh" type="button" class="btn">Osveži</button>
         </div>
         <div class="columns">
           <div class="card">
-            <h2>Listeners</h2>
+            <h2>Poslušalci</h2>
             <div id="analytics-summary" class="kv-list"></div>
           </div>
           <div class="card">
-            <h2>Measurement rules</h2>
+            <h2>Pravila merjenja</h2>
             <div id="analytics-method" class="kv-list"></div>
           </div>
         </div>
         <div class="card">
-          <h2>Listener count over time</h2>
+          <h2>Število poslušalcev skozi čas</h2>
           <div id="analytics-chart" class="chart-box"></div>
           <p class="empty-note" id="analytics-chart-empty" hidden></p>
         </div>
         <div class="card">
-          <h2>Track impact (&Delta; start&rarr;end per play)</h2>
+          <h2>Vpliv skladbe (&Delta; začetek&rarr;konec na predvajanje)</h2>
           <table class="data-table">
             <thead>
-              <tr><th>Track</th><th>Measured plays</th><th>Avg listeners</th><th>&Delta; start&rarr;end</th><th>Last measured</th></tr>
+              <tr><th>Skladba</th><th>Izmerjena predvajanja</th><th>Povp. poslušalcev</th><th>&Delta; začetek&rarr;konec</th><th>Zadnjič izmerjeno</th></tr>
             </thead>
             <tbody id="impact-table-body"></tbody>
           </table>
@@ -296,11 +303,11 @@
       </section>
 
       <section id="view-voice" class="view" hidden>
-        <h1>Voice &amp; station scripts</h1>
-        <p class="view-hint">Read-only status of the deterministic voice layer (no AI models). Mode switching is a config.json change + service restart -- by design, the studio does not flip it silently.</p>
+        <h1>Glas in skripte postaje</h1>
+        <p class="view-hint">Stanje determinističnega glasovnega sloja samo za branje (brez AI modelov). Menjava načina pomeni spremembo config.json in ponovni zagon storitve &mdash; studio je namerno ne preklaplja tiho.</p>
         <div class="columns">
           <div class="card">
-            <h2>Active mode</h2>
+            <h2>Aktivni način</h2>
             <div id="voice-summary" class="kv-list"></div>
           </div>
           <div class="card">
@@ -310,45 +317,45 @@
         </div>
         <div class="columns">
           <div class="card">
-            <h2>Persona clips</h2>
+            <h2>Posnetki oseb</h2>
             <div id="voice-clips" class="kv-list"></div>
           </div>
           <div class="card">
-            <h2>Pregenerated slots</h2>
+            <h2>Ponovno ustvarjeni sloti</h2>
             <div id="voice-pregen" class="kv-list"></div>
           </div>
         </div>
       </section>
 
       <section id="view-diagnostics" class="view" hidden>
-        <h1>Diagnostics</h1>
+        <h1>Diagnostika</h1>
         <div class="columns">
           <div class="card">
-            <h2>Process</h2>
+            <h2>Proces</h2>
             <div id="diag-process" class="kv-list"></div>
           </div>
           <div class="card">
-            <h2>Stream</h2>
+            <h2>Tok</h2>
             <div id="diag-stream" class="kv-list"></div>
           </div>
         </div>
         <div class="columns">
           <div class="card">
-            <h2>Playlists &amp; metadata</h2>
+            <h2>Seznamke in metapodatki</h2>
             <div id="diag-playlists" class="kv-list"></div>
           </div>
           <div class="card">
-            <h2>Repeat check (rotation window)</h2>
+            <h2>Preverjanje ponovitev (okno rotacije)</h2>
             <div id="diag-repeats" class="kv-list"></div>
           </div>
         </div>
         <div class="card">
-          <h2>Recent errors (process ring)</h2>
+          <h2>Nedavne napake (obroč procesa)</h2>
           <ul id="diag-errors" class="data-list"></ul>
           <p class="empty-note" id="diag-errors-empty" hidden>No process-level errors recorded.</p>
         </div>
         <div class="card">
-          <h2>Log tails</h2>
+          <h2>Zapisi dnevnika</h2>
           <div id="diag-logs"></div>
         </div>
       </section>

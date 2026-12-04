@@ -94,6 +94,32 @@ body {
   color: #fff;
 }
 
+/* Logične skupine v navigaciji: ločijo oddajanje, vsebino in sistem,
+   ne da bi spremenili data-view (ta ostaja pogodba z js/app.js). */
+.nav-group {
+  margin: 1rem 0 0.25rem;
+  padding: 0 0.65rem;
+  color: var(--muted);
+  opacity: 0.72;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+.nav-group:first-child { margin-top: 0; }
+
+.sidebar-back {
+  display: inline-block;
+  margin-top: 1.75rem;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  color: var(--muted);
+  font-size: 0.82rem;
+  text-decoration: none;
+}
+.sidebar-back:hover { background: var(--bg); color: var(--text); }
+
 .content {
   flex: 1 1 auto;
   padding: 2rem 2.5rem 4rem;

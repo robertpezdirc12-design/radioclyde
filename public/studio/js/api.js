@@ -12,7 +12,13 @@ export async function api(path, { method = 'GET', body } = {}) {
     headers['Content-Type'] = 'application/json';
     payload = JSON.stringify(body ?? {});
   }
-  const res = await fetch(`/studio${path}`, { method, headers, body: payload });
+  // Resolve against location.origin, never document.baseURI: the studio may be
+  // opened as http://user:pass@host/studio/, and a relative fetch() would
+  // inherit those credentials into the Request URL, which the Fetch API
+  // rejects outright ("Request cannot be constructed from a URL that includes
+  // credentials"). location.origin never carries userinfo.
+  const url = new URL(`/studio${path}`, location.origin);
+  const res = await fetch(url, { method, headers, body: payload });
   let data = null;
   try {
     data = await res.json();

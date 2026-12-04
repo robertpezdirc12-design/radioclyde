@@ -15,6 +15,11 @@ const ASSETS = [
   // header -- optional, the page hides it gracefully if the file's missing.
   { route: '/logo.png', file: 'logo.png', contentType: 'image/png' },
   { route: '/favicon.svg', file: 'favicon.svg', contentType: 'image/svg+xml' },
+  // Postajna znamka (logo.svg): vektorska različica, ki v vmesniku služi
+  // tudi kot nadomestna naslovnica (hero-art-fallback) -- ostra v vsaki
+  // velikosti, barve sledijo temi. Pot mora tudi v config.web.publicPaths,
+  // sicer jo Basic auth zapre (favicon.svg ima oba zapisa že od prej).
+  { route: '/logo.svg', file: 'logo.svg', contentType: 'image/svg+xml' },
   // PWA surface (docs/p1-listener-experience.md): installable app, cached
   // by public/sw.js (shell only -- the stream and APIs are never cached).
   // embed.html is the self-contained player for iframes; it is auth-gated

@@ -362,7 +362,7 @@ body {
   overflow: hidden;
   box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5);
 }
-.hero-art-fallback img { width: 62%; height: 62%; object-fit: contain; border-radius: 16px; filter: drop-shadow(0 10px 26px rgba(0, 0, 0, 0.35)); }
+.hero-art-fallback img { width: 100%; height: 100%; object-fit: cover; }
 
 .hero-info { min-width: 0; }
 
@@ -698,6 +698,62 @@ body {
 .footer p { margin: 3px 0; }
 .footer a { color: var(--text-dim); }
 
+/* Zunanji predvajalniki: povezavi delujeta kot obstoječi gumbi, le da sta
+   <a> namesto <button> -- zato enake dimenzije, drugačen element. */
+.stream-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.stream-links .btn-secondary {
+  display: inline-block;
+  margin-top: 0;
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+/* Tipkovne bližnjice: naravni <details>, noben JS. Seznami so v vrstici
+   na širokem zaslonu, zloženi na ozkem -- enako pravilo kot grid-2. */
+.shortcuts-help {
+  margin: 10px auto;
+  max-width: 560px;
+  color: var(--text-faint);
+}
+.shortcuts-help summary {
+  cursor: pointer;
+  display: inline-block;
+  padding: 4px 10px;
+  border: 1px solid var(--card-edge);
+  border-radius: 999px;
+  background: var(--bg-soft);
+  list-style: none;
+}
+.shortcuts-help summary::-webkit-details-marker { display: none; }
+.shortcuts-help summary:hover { border-color: var(--text-faint); }
+.shortcuts-help ul {
+  list-style: none;
+  padding: 10px 0 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 18px;
+}
+.shortcuts-help li { white-space: nowrap; }
+.shortcuts-help kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 1px 6px;
+  border: 1px solid var(--card-edge);
+  border-radius: 5px;
+  background: var(--bg-soft);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-align: center;
+}
+
 /* ---- responsive ---- */
 @media (max-width: 860px) {
   .hero { grid-template-columns: 1fr; text-align: left; }
@@ -936,3 +992,119 @@ body {
 .swatch-jutro { background: linear-gradient(135deg, #c2410c, #9a3412); }
 .swatch-vinil { background: linear-gradient(135deg, #e6b04c, #c97b3d); }
 .swatch-terminal { background: linear-gradient(135deg, #3ce073, #9ff0aa); }
+
+/* ============ HERO: STAVEK O POSTAJI ============
+   Vrednostni predlog v prvem zaslonu (primerjava UI/UX: Radio Paradise
+   to stori v osmih besedah, mi smo jo imeli šele v nogi). Kratek stavek
+   pod oznako -- kaj poslušalec dobi, brez tržnih obljub. */
+.hero-tagline {
+  margin: 2px 0 12px;
+  color: var(--text-dim);
+  font-size: 0.92rem;
+  line-height: 1.5;
+  max-width: 46ch;
+}
+
+/* ============ STALNI MINI-PREDAJALNIK ============
+   Primerjava UI/UX (NTS, Radio Paradise, Val 202): ko poslušalec
+   odškrola hero, nadzor nad zvokom NE sme izginiti. Vrstica se prikaže,
+   ko gumbi v heroju zapustijo zaslon (IntersectionObserver v app.js),
+   in nosi ENAKO ikono za predvajaj/ustavi kot hero -- ena zgodba, dva
+   mesti. Steklasto ozadje sledi temi prek žetonov; spodnji rob spoštuje
+   varno območje telefonov. */
+.mini-player {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+  background: var(--hero-veil);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-top: 1px solid var(--border);
+  transform: translateY(115%);
+  transition: transform 0.26s ease;
+}
+.mini-player.is-visible { transform: translateY(0); }
+@media (prefers-reduced-motion: reduce) {
+  .mini-player { transition: none; }
+}
+
+.mini-play {
+  flex: 0 0 auto;
+  width: 46px;
+  height: 46px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent-grad);
+  color: var(--on-accent);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.mini-play:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.mini-art {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  object-fit: cover;
+  flex: 0 0 auto;
+}
+
+.mini-meta {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+.mini-title {
+  font-weight: 700;
+  font-size: 0.92rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mini-artist {
+  color: var(--text-dim);
+  font-size: 0.78rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mini-live {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--text-dim);
+}
+
+.mini-top {
+  flex: 0 0 auto;
+  color: var(--text-dim);
+  text-decoration: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.mini-top:hover { color: var(--text); background: var(--raise); }
+
+@media (max-width: 560px) {
+  .mini-player { gap: 10px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px)); }
+  .mini-art, .mini-live { display: none; }
+}

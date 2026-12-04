@@ -31,6 +31,11 @@ const els = {
   volume: $('volume-slider'),
   likeButton: $('like-button'),
   shareButton: $('share-button'),
+  miniPlayer: $('mini-player'),
+  miniPlay: $('mini-play'),
+  miniArt: $('mini-art'),
+  miniTitle: $('mini-title'),
+  miniArtist: $('mini-artist'),
   sleepButton: $('sleep-button'),
   sleepLabel: $('sleep-label'),
   sleepPopover: $('sleep-popover'),
@@ -372,6 +377,7 @@ function renderNowPlaying(data) {
   }
   syncLikeButtons();
   renderChips();
+  syncMiniPlayer();
   tickProgress();
   lyricsOnNowPlaying(data); // besedila: keeps its own clock, restarts polling at track boundaries
 }
@@ -516,7 +522,11 @@ function renderHeroNext(show) {
     // listener timezone -- no silent conversion either way.
     when = day.toLocaleString('sl-SI', { weekday: 'short', hour: '2-digit', minute: '2-digit' });
   }
-  els.heroNext.textContent = `Naprej: ${show.name} — ${when}`;
+  // Osebnost v heroju (primerjava UI/UX: Val 202 imenuje voditelja že v
+  // prvem zaslonu) -- isti podatek "z <host>", ki ga vrstica sporeda že
+  // kaže, dvignjen tudi sem; brez dodatnega zahtevka strežniku.
+  const host = show.host ? ` z ${show.host}` : '';
+  els.heroNext.textContent = `Naprej: ${show.name}${host} — ${when}`;
   els.heroNext.hidden = false;
 }
 
@@ -572,6 +582,18 @@ async function fetchListeners() {
     // shown only when the ledger actually measured something, never invented.
     const peakPart =
       data.peak != null && data.peak !== data.listeners ? ` · vrh 24 h: ${listenersLabel(data.peak)}` : '';
+    if (data.listeners === 0) {
+      // Ničelni števec odganja (primerjava UI/UX: SomaFM piše „9849 ljudi
+      // pravkar posluša"). Ko trenutno ni nikogar, pokažemo samo resnični
+      // vrh 24 h -- pošteno in brez mrtve številke; brez njega se čip skrije.
+      if (data.peak != null && data.peak > 0) {
+        els.listenersChip.textContent = `Vrh 24 h: ${listenersLabel(data.peak)}`;
+        els.listenersChip.hidden = false;
+      } else {
+        els.listenersChip.hidden = true;
+      }
+      return;
+    }
     els.listenersChip.textContent = `${listenersLabel(data.listeners)}${peakPart}`;
     els.listenersChip.hidden = false;
   } catch {
@@ -822,6 +844,12 @@ function setPlayIcon(playing) {
   // The tooltip mirrors the dynamic aria-label -- with the shortcut hint
   // riding along (there was no title in the static markup to clobber).
   els.playButton.title = playing ? 'Ustavi (preslednica)' : 'Predvajaj (preslednica)';
+  // Mini-predvajalnik nosi ENAKO ikono in napis -- ena zgodba, dva mesti
+  // (isti gumb, drugo mesto; nikoli različni prikazi istega stanja).
+  els.miniPlay.querySelector('.icon-play').hidden = playing;
+  els.miniPlay.querySelector('.icon-pause').hidden = !playing;
+  els.miniPlay.setAttribute('aria-label', playing ? 'Ustavi' : 'Predvajaj');
+  els.miniPlay.title = playing ? 'Ustavi (preslednica)' : 'Predvajaj (preslednica)';
 }
 
 els.playButton.addEventListener('click', () => {
@@ -829,6 +857,38 @@ els.playButton.addEventListener('click', () => {
   if (player.paused) player.play().catch(() => setStatus('Predvajanja ni bilo mogoče začeti -- poskusi znova.', 'is-error'));
   else player.pause();
 });
+
+// ---------- stalni mini-predvajalnik ----------
+//
+// (Primerjava UI/UX: NTS, Radio Paradise in Val 202 imajo vedno vidno
+// vrstico za predvajanje.) Mini gumb NE upravlja toka sam -- sproži KLIK
+// velikega gumba, zato sta obe mesti vedno usklajeni (ista ikona, isti
+// dogodki playerja, ni ločene logike za razhajanje). Vrstica se prikaže,
+// ko gumbi v heroju zapustijo zaslon, in skrije ob vrnitvi nanje.
+els.miniPlay.addEventListener('click', () => els.playButton.click());
+
+function syncMiniPlayer() {
+  els.miniTitle.textContent = els.trackTitle.textContent;
+  els.miniArtist.textContent = els.trackArtist.textContent;
+  if (!els.art.hidden && els.art.src) {
+    els.miniArt.src = els.art.src;
+    els.miniArt.hidden = false;
+  } else {
+    els.miniArt.hidden = true;
+  }
+}
+
+if ('IntersectionObserver' in window) {
+  const heroActions = document.querySelector('.hero-actions');
+  if (heroActions) {
+    const io = new IntersectionObserver((entries) => {
+      const seen = entries[0]?.isIntersecting ?? true;
+      els.miniPlayer.hidden = false; // enkrat razkrit, naprej vidi samo še razred
+      els.miniPlayer.classList.toggle('is-visible', !seen);
+    }, { threshold: 0 });
+    io.observe(heroActions);
+  }
+}
 
 // Lock-screen / headphone-widget actions mirror the on-page button exactly.
 // Only play/pause/stop are set -- next/previous/seek stay unwired on

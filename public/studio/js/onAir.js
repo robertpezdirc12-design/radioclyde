@@ -55,8 +55,8 @@ async function fetchOnAir() {
 
     const isLive = Boolean(data.show || data.track || data.dj);
     statusDotEl.className = `status-dot ${isLive ? 'status-live' : 'status-idle'}`;
-    statusLabelEl.textContent = isLive ? 'ON AIR' : 'OFF AIR (filler)';
-    listenerCountEl.textContent = data.listenerCount != null ? `${data.listenerCount} listener${data.listenerCount === 1 ? '' : 's'}` : '';
+    statusLabelEl.textContent = isLive ? 'NA ETRU' : 'IZVEN ETRA (filler)';
+    listenerCountEl.textContent = data.listenerCount != null ? `${data.listenerCount} ${data.listenerCount === 1 ? 'poslušalec' : 'poslušalcev'}` : '';
 
     showEl.textContent = data.show ? `${data.show.name}${data.show.host ? ` — ${data.show.host}` : ''}` : '';
 

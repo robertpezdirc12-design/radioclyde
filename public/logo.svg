@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Radio Markec">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7c5cff"/>
+      <stop offset="1" stop-color="#ff4d8d"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.32" r="0.8">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.30"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <rect width="512" height="512" fill="url(#glow)"/>
+  <!-- oddajni signal: tocka z loki na obe strani -->
+  <g fill="none" stroke="#ffffff" stroke-linecap="round">
+    <g stroke-width="16" stroke-opacity="0.95">
+      <path d="M284 151.5 A 56 56 0 0 1 284 248.5"/>
+      <path d="M228 151.5 A 56 56 0 0 0 228 248.5"/>
+    </g>
+    <g stroke-width="15" stroke-opacity="0.7">
+      <path d="M304 116.9 A 96 96 0 0 1 304 283.1"/>
+      <path d="M208 116.9 A 96 96 0 0 0 208 283.1"/>
+    </g>
+    <g stroke-width="13" stroke-opacity="0.45">
+      <path d="M324 82.2 A 136 136 0 0 1 324 317.8"/>
+      <path d="M188 82.2 A 136 136 0 0 0 188 317.8"/>
+    </g>
+  </g>
+  <circle cx="256" cy="200" r="27" fill="#ffffff"/>
+  <!-- ime postaje -->
+  <text x="260" y="418" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="46" font-weight="700" letter-spacing="6" fill="#ffffff">RADIO MARKEC</text>
+</svg>

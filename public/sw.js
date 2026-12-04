@@ -16,10 +16,12 @@
 // v2: push + notificationclick handlers (P5 #4) -- existing installs pick
 // up the new SW on their next visit (stale-while-revalidate shell + claim).
 // v3: listener-site copy for the between-shows state + a larger fallback
-// cover. Bump the version whenever app.js/style.css change in a way that
-// listeners should see immediately -- installs otherwise keep serving the
-// precached copy until the background refresh completes.
-const VERSION = 'rc-pwa-v3';
+// cover. Bump the version whenever app.js/style.css/index.html change in a
+// way that listeners should see immediately -- installs otherwise keep
+// serving the precached copy until the background refresh completes.
+// v5: listener shell gains the external-player (M3U/PLS) card and the
+// keyboard-shortcuts help in the footer; index.html + style.css changed.
+const VERSION = 'rc-pwa-v5';
 const PRECACHE = [
   '/',
   '/app.js',
