@@ -721,6 +721,43 @@ body {
   line-height: 1.5;
 }
 
+/* Lokalne ocene: zvezdice uporabljajo isto barvo poudarka kot srček. */
+.track-rating {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.rating-caption, .rating-hint {
+  color: var(--text-faint);
+  font-size: 0.8rem;
+}
+.rating-stars { display: inline-flex; gap: 3px; }
+.rating-star {
+  border: 0;
+  background: none;
+  padding: 2px;
+  color: var(--text-faint);
+  cursor: pointer;
+  line-height: 0;
+  border-radius: 4px;
+}
+.rating-star:hover { color: var(--accent); }
+.rating-star.is-on { color: var(--accent); }
+.rating-star:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.rating-stars-compact .rating-star { padding: 1px; }
+.rating-stars-compact .rating-star svg { width: 14px; height: 14px; }
+.rating-stars-compact .rating-star:not(.is-on) { opacity: 0.4; }
+.row-rating-badge {
+  flex: none;
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.row-rating-badge[hidden] { display: none; }
+
 /* ---- footer ---- */
 .footer {
   border-top: 1px solid var(--card-edge);

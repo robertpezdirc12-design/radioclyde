@@ -9,8 +9,20 @@
   <script>
     (function () {
       var allowed = ['klasika', 'jutro', 'vinil', 'terminal'];
-      var wanted = new URLSearchParams(location.search).get('theme');
+      var params = new URLSearchParams(location.search);
+      var wanted = params.get('theme');
       document.documentElement.dataset.theme = allowed.indexOf(wanted) === -1 ? 'klasika' : wanted;
+      // Custom colours: strict #RRGGBB only. Anything else (including
+      // semicolons, url() or extra CSS) is discarded -- the iframe is a
+      // third-party surface and must never accept injected style text.
+      var hex = /^#[0-9a-fA-F]{6}$/;
+      var bg = params.get('bg');
+      var accent = params.get('accent');
+      if (bg && hex.test(bg)) document.documentElement.style.setProperty('--bg', bg);
+      if (accent && hex.test(accent)) {
+        document.documentElement.style.setProperty('--accent', accent);
+        document.documentElement.style.setProperty('--accent2', accent);
+      }
     })();
   </script>
   <style>
@@ -43,6 +55,7 @@
     button.play { flex: none; width: 52px; height: 52px; border-radius: 50%; border: none; cursor: pointer;
       background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; display: grid; place-items: center; }
     button.play[aria-pressed="true"] { opacity: .85; }
+    button.play svg[hidden] { display: none; }
     .status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
     @media (max-width: 420px) { .box { flex-wrap: wrap; justify-content: center; text-align: center; } }
   </style>

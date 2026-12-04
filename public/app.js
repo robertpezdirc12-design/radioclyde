@@ -48,7 +48,14 @@ const els = {
   themePopover: $('theme-popover'),
   status: $('player-status'),
   transportNote: $('transport-note'),
+  trackRating: $('track-rating'),
+  ratingStars: $('rating-stars'),
+  ratingHint: $('rating-hint'),
+  ratingList: $('rating-list'),
+  ratingEmpty: $('rating-empty'),
   embedTheme: $('embed-theme'),
+  embedBg: $('embed-bg'),
+  embedAccent: $('embed-accent'),
   embedWidth: $('embed-width'),
   embedHeight: $('embed-height'),
   embedCode: $('embed-code'),
@@ -209,6 +216,99 @@ function toggleFav(artist, title) {
   writeFavs(favs);
   renderFavs();
   syncLikeButtons();
+}
+
+// ---------- ratings (localStorage, honest) ----------
+// No listener accounts on this station: a rating never leaves the browser.
+// Re-clicking the same star removes the rating, so a listener can undo a
+// accidental tap without hunting for a delete button.
+const RATING_KEY = 'radioclyde-ratings';
+
+function readRatings() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(RATING_KEY) ?? '[]');
+    return Array.isArray(parsed) ? parsed : [];
+  } catch { return []; }
+}
+
+function writeRatings(rows) {
+  try { localStorage.setItem(RATING_KEY, JSON.stringify(rows.slice(0, 300))); } catch { /* private mode */ }
+}
+
+function ratingFor(artist, title) {
+  const key = trackKey(artist, title);
+  return readRatings().find((r) => r.key === key)?.stars ?? 0;
+}
+
+function setRating(artist, title, stars) {
+  if (!(title ?? '').trim() || !Number.isInteger(stars) || stars < 1 || stars > 5) return;
+  const key = trackKey(artist, title);
+  const rows = readRatings();
+  const idx = rows.findIndex((r) => r.key === key);
+  const current = idx === -1 ? 0 : rows[idx].stars;
+  if (current === stars) rows.splice(idx, 1); // toggle off
+  else if (idx === -1) rows.unshift({ key, artist: artist ?? '', title: title ?? '', stars, at: new Date().toISOString() });
+  else rows[idx] = { ...rows[idx], stars, at: new Date().toISOString() };
+  writeRatings(rows);
+  renderRatings();
+  renderCurrentRating();
+  for (const row of els.historyList.querySelectorAll('li[data-track-key]')) {
+    if (row.dataset.trackKey === key) syncHistoryRating(row, artist, title);
+  }
+}
+
+const STAR_PATH = 'm12 2 2.9 6.3 6.9.8-5.1 4.8 1.4 6.9L12 17.6 5.9 20.8l1.4-6.9L2.2 9.1l6.9-.8L12 2Z';
+
+function starButton(stars, value, onClick) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = `rating-star${value <= stars ? ' is-on' : ''}`;
+  b.dataset.value = String(value);
+  b.setAttribute('aria-label', `${value} ${value === 1 ? 'zvezdica' : 'zvezdice'}`);
+  b.setAttribute('aria-pressed', String(value === stars));
+  b.innerHTML = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="${STAR_PATH}"/></svg>`;
+  b.addEventListener('click', onClick);
+  return b;
+}
+
+function renderCurrentRating() {
+  if (!els.trackRating) return;
+  const has = Boolean(currentTrackKey?.[1]?.trim());
+  show(els.trackRating, has);
+  if (!has) return;
+  const [artist, title] = currentTrackKey;
+  const stars = ratingFor(artist, title);
+  els.ratingStars.replaceChildren(
+    ...[1, 2, 3, 4, 5].map((n) => starButton(stars, n, () => setRating(artist, title, n)))
+  );
+  els.ratingHint.textContent = stars ? `${stars}/5 · samo na tej napravi` : 'samo na tej napravi';
+}
+
+function ratingRow(r) {
+  const li = document.createElement('li');
+  const text = document.createElement('div');
+  text.className = 'row-text';
+  const main = document.createElement('p');
+  main.className = 'row-main';
+  main.textContent = r.title;
+  const sub = document.createElement('p');
+  sub.className = 'row-sub';
+  sub.textContent = `${r.artist || 'neznan izvajalec'} · ${r.stars}/5`;
+  text.append(main, sub);
+  const stars = document.createElement('span');
+  stars.className = 'rating-stars rating-stars-compact';
+  stars.replaceChildren(
+    ...[1, 2, 3, 4, 5].map((n) => starButton(r.stars, n, () => setRating(r.artist, r.title, n)))
+  );
+  li.append(text, stars);
+  return li;
+}
+
+function renderRatings() {
+  if (!els.ratingList) return;
+  const rows = readRatings();
+  els.ratingList.replaceChildren(...rows.map(ratingRow));
+  show(els.ratingEmpty, rows.length === 0);
 }
 
 function syncLikeButtons() {
@@ -398,6 +498,7 @@ function renderNowPlaying(data) {
     clearMediaSession();
   }
   syncLikeButtons();
+  renderCurrentRating();
   renderChips();
   syncMiniPlayer();
   tickProgress();
@@ -437,8 +538,17 @@ async function fetchNowPlaying() {
 
 // ---------- history / upcoming ----------
 
+function syncHistoryRating(row, artist, title) {
+  const stars = ratingFor(artist, title);
+  const badge = row.querySelector('.row-rating-badge');
+  if (!badge) return;
+  badge.textContent = stars ? `★ ${stars}/5` : '';
+  badge.hidden = !stars;
+}
+
 function historyRow(entry) {
   const li = document.createElement('li');
+  li.dataset.trackKey = trackKey(entry.artist, entry.title);
   if (entry.artUrl) {
     const img = document.createElement('img');
     img.src = entry.artUrl;
@@ -461,6 +571,11 @@ function historyRow(entry) {
   const time = document.createElement('span');
   time.className = 'row-time';
   time.textContent = formatWhen(entry.playedAt);
+  const badge = document.createElement('span');
+  badge.className = 'row-rating-badge';
+  const rated = ratingFor(entry.artist, entry.title);
+  badge.textContent = rated ? `★ ${rated}/5` : '';
+  badge.hidden = !rated;
   const like = document.createElement('button');
   like.className = 'row-like';
   like.type = 'button';
@@ -469,7 +584,7 @@ function historyRow(entry) {
   like.setAttribute('aria-label', liked ? `Odstrani ${entry.title} iz priljubljenih` : `Shrani ${entry.title} med priljubljene`);
   like.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="m12 21-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.18L12 21Z"/></svg>';
   like.addEventListener('click', () => toggleFav(entry.artist, entry.title));
-  li.append(text, time, like);
+  li.append(text, badge, time, like);
   return li;
 }
 
@@ -2447,14 +2562,20 @@ function renderEmbedCode() {
     : 'klasika';
   const width = Math.min(800, Math.max(240, Number(els.embedWidth?.value) || 360));
   const height = Math.min(200, Math.max(80, Number(els.embedHeight?.value) || 100));
-  const url = `${location.origin}/embed.html?theme=${encodeURIComponent(theme)}`;
+  let url = `${location.origin}/embed.html?theme=${encodeURIComponent(theme)}`;
+  // Colors are already #RRGGBB from <input type="color">; the embed page
+  // re-validates them with a strict regex (defence in depth).
+  const bg = els.embedBg?.value;
+  const accent = els.embedAccent?.value;
+  if (/^#[0-9a-fA-F]{6}$/.test(bg ?? '')) url += `&bg=${encodeURIComponent(bg)}`;
+  if (/^#[0-9a-fA-F]{6}$/.test(accent ?? '')) url += `&accent=${encodeURIComponent(accent)}`;
   els.embedCode.value =
     `<iframe src="${url}" width="${width}" height="${height}" ` +
     'style="border:0;border-radius:12px" title="Radio Markec v živo" ' +
     'allow="autoplay"></iframe>';
 }
 
-for (const field of [els.embedTheme, els.embedWidth, els.embedHeight]) {
+for (const field of [els.embedTheme, els.embedBg, els.embedAccent, els.embedWidth, els.embedHeight]) {
   field?.addEventListener('input', renderEmbedCode);
   field?.addEventListener('change', renderEmbedCode);
 }
@@ -2567,6 +2688,7 @@ els.checkButton.addEventListener('click', checkRequest);
 els.pushButton.addEventListener('click', onPushButtonClick);
 
 renderFavs();
+renderRatings();
 renderPushState();
 showTransportNote();
 fetchNowPlaying();

@@ -161,6 +161,13 @@
              Mobilni Safari lahko na nešifrirani strani zavrne predvajanje
              toka, zato poslušalec izve vzrok, ne pa tihe napake. -->
         <p class="transport-note" id="transport-note" hidden></p>
+        <!-- Ocenjevanje je lokalno: radio nima računov poslušalcev, zato
+             zvezdice ne gredo nikamor drugam kot v localStorage te naprave. -->
+        <div class="track-rating" id="track-rating" role="group" aria-label="Oceni trenutno skladbo" hidden>
+          <span class="rating-caption">Tvoja ocena:</span>
+          <span class="rating-stars" id="rating-stars"></span>
+          <span class="rating-hint" id="rating-hint">samo na tej napravi</span>
+        </div>
 
         <!-- Besedila trenutne skladbe (GET /api/lyrics/current). Zložiljiv
              panel pod statusom predvajalnika -- ni zavihek: selectTab() se ga
@@ -238,6 +245,12 @@
       <!-- Graditelj vdelave: AzuraCast ima vizualnega, mi ponujamo pošteno
            iframe kodo z izbiro teme in velikosti. Koda se gradi iz resničnega
            origin-a strani, zato deluje enako na domačem in javnem naslovu. -->
+      <section class="card">
+        <h2>Tvoje ocene</h2>
+        <p class="hint">Zvezdice so shranjene samo v tem brskalniku -- strežnik ne ve, kaj si ocenil. Ponovni klik iste ocene jo odstrani.</p>
+        <ul class="list" id="rating-list"></ul>
+        <p class="empty" id="rating-empty" hidden>Ni še ocen. Klikni zvezdico ob skladbi, ki trenutno igra.</p>
+      </section>
       <section class="card" id="embed-card">
         <h2>Vgradi predvajalnik v svojo stran</h2>
         <p class="hint">Izberi temo in velikost, kopiraj kodo in jo prilepi v svojo spletno stran. Predvajalnik uporablja isti tok kot ta stran.</p>
@@ -253,6 +266,10 @@
           <input id="embed-width" type="number" min="240" max="800" step="20" value="360">
           <label for="embed-height">Vi&scaron;ina (px)</label>
           <input id="embed-height" type="number" min="80" max="200" step="10" value="100">
+          <label for="embed-bg">Ozadje</label>
+          <input id="embed-bg" type="color" value="#0a0c12">
+          <label for="embed-accent">Poudarek</label>
+          <input id="embed-accent" type="color" value="#7c5cff">
         </div>
         <textarea id="embed-code" class="embed-code" readonly rows="3" aria-label="Koda za vgradnjo"></textarea>
         <button id="embed-copy" class="btn-secondary" type="button">Kopiraj kodo</button>

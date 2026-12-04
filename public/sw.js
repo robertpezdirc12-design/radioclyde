@@ -23,7 +23,8 @@
 // keyboard-shortcuts help in the footer; index.html + style.css changed.
 // v6: stream-format picker, HTTP transport note and embed builder; all three
 // shell assets (index.html, app.js, style.css) changed.
-const VERSION = 'rc-pwa-v6';
+// v7: local track ratings and custom embed colours; shell assets changed again.
+const VERSION = 'rc-pwa-v7';
 const PRECACHE = [
   '/',
   '/app.js',

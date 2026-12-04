@@ -55,5 +55,5 @@ test('embed builder uses location.origin and the embed page validates theme', ()
 
 test('both play icons cannot render at once and the PWA shell is bumped', () => {
   assert.match(css, /\.play-btn svg\[hidden\], \.mini-play svg\[hidden\] \{ display: none; \}/);
-  assert.match(sw, /const VERSION = 'rc-pwa-v6';/);
+  assert.match(sw, /const VERSION = 'rc-pwa-v7';/);
 });
