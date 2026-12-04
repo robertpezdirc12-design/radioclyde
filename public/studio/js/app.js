@@ -1,3 +1,4 @@
+import { api } from './api.js';
 import { startOnAirView } from './onAir.js';
 import { startShowsView } from './shows.js';
 import { startScheduleView } from './schedule.js';
@@ -52,3 +53,23 @@ function showView(view) {
 
 window.addEventListener('hashchange', () => showView(currentView()));
 showView(currentView());
+
+// Prikaži aktivno vlogo. Strežnik je edini vir resnice -- to je samo
+// berljiv namig, ne varnostna meja. Vloge brez dostopa do diagnostike ali
+// glasu teh pogledov ne vidijo niti v navigaciji.
+const OWNER_VIEWS = new Set(['voice', 'diagnostics']);
+async function showStudioIdentity() {
+  try {
+    const me = await api('/api/me');
+    const label = document.getElementById('studio-identity');
+    if (!label) return;
+    label.textContent = `${me.username ?? 'uporabnik'} · ${me.role ?? 'owner'}`;
+    label.hidden = false;
+    if (me.role !== 'owner') {
+      for (const link of document.querySelectorAll('.nav-list a')) {
+        if (OWNER_VIEWS.has(link.dataset.view)) link.hidden = true;
+      }
+    }
+  } catch { /* a failed identity fetch never blocks the studio */ }
+}
+showStudioIdentity();

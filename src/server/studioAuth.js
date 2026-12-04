@@ -13,6 +13,7 @@
 // mentioned in auth.js's comments adds TLS.
 import { config } from '../config/index.js';
 import { credentialEqual } from '../lib/credentialEqual.js';
+import { normalizeRole, roleAtLeast, requiredStudioRole } from '../lib/studioRoles.js';
 import { registerStudioStaticRoutes } from './studioStatic.js';
 import { registerStudioShowsApi } from './studioShowsApi.js';
 import { registerStudioScheduleApi } from './studioScheduleApi.js';
@@ -44,22 +45,48 @@ export function parseBasicAuth(header) {
   return { username: decoded.slice(0, sepIndex), password: decoded.slice(sepIndex + 1) };
 }
 
-export function studioCredentialsValid(username, password) {
+export function studioUserFor(username, password) {
   // credentialEqual: constant-time compare (see lib/credentialEqual.js).
-  return (config.studio.users ?? []).some(
+  // Returning the whole user (not just a boolean) lets ONE auth lookup serve
+  // both authentication and the role check in the same onRequest hook.
+  return (config.studio.users ?? []).find(
     (u) => credentialEqual(u.username, username) && credentialEqual(u.password, password)
-  );
+  ) ?? null;
+}
+
+export function studioCredentialsValid(username, password) {
+  return studioUserFor(username, password) !== null;
+}
+
+// OWNER actions on the listener-authenticated surface (poll open/close) call
+// into this, so a dj credential cannot silently acquire owner powers there.
+export function studioOwnerValid(username, password) {
+  const user = studioUserFor(username, password);
+  return user !== null && roleAtLeast(user.role, 'owner');
 }
 
 function unauthorized(reply) {
   reply.header('WWW-Authenticate', 'Basic realm="radioclyde-studio"').code(401).send('Unauthorized');
 }
 
+function forbidden(reply, needed) {
+  reply.code(403).send({
+    error: `Za to dejanje je potrebna vloga ${needed}.`,
+  });
+}
+
 export async function registerStudioRoutes(fastify) {
   fastify.addHook('onRequest', async (request, reply) => {
     const creds = parseBasicAuth(request.headers.authorization);
     if (!creds) return unauthorized(reply);
-    if (!studioCredentialsValid(creds.username, creds.password)) return unauthorized(reply);
+    const user = studioUserFor(creds.username, creds.password);
+    if (!user) return unauthorized(reply);
+    // One check for all 40 studio routes. Required role derives from method
+    // + path; a missing role on the user means owner (legacy configs keep
+    // working exactly as before).
+    request.studioUser = { username: user.username, role: normalizeRole(user.role) };
+    const needed = requiredStudioRole(request.method, request.url);
+    if (!roleAtLeast(user.role, needed)) return forbidden(reply, needed);
   });
 
   // CSRF mitigation: a browser auto-replays cached Basic Auth credentials on
@@ -76,6 +103,14 @@ export async function registerStudioRoutes(fastify) {
       return reply.code(415).send({ error: 'Content-Type must be application/json' });
     }
   });
+
+  // Who am I: lets the studio chrome say which role is active and hide
+  // views the server would reject anyway. The server remains the authority;
+  // this is only a readability cue, never a security boundary.
+  fastify.get('/api/me', async (request) => ({
+    username: request.studioUser?.username ?? null,
+    role: request.studioUser?.role ?? 'owner',
+  }));
 
   registerStudioStaticRoutes(fastify);
   registerStudioShowsApi(fastify);

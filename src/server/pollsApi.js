@@ -26,11 +26,11 @@
 // POST /api/polls/vote -- is a different story: the listener page's polls
 // panel calls both, and it was never behind this gate.
 import { createPoll, readStore, validatePollInput, votePoll, closeActivePoll, activePollSummary, pollHistory } from './pollsStore.js';
-import { parseBasicAuth, studioCredentialsValid } from './studioAuth.js';
+import { parseBasicAuth, studioOwnerValid } from './studioAuth.js';
 
 function requireStudioOwner(request, reply) {
   const creds = parseBasicAuth(request.headers.authorization);
-  if (!creds || !studioCredentialsValid(creds.username, creds.password)) {
+  if (!creds || !studioOwnerValid(creds.username, creds.password)) {
     reply.code(403).send({ ok: false, errors: ['Odpiranje in zapiranje ankete sta dejanji lastnika -- prijavite se s studio poverilnicami.'] });
     return false;
   }

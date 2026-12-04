@@ -39,7 +39,8 @@
     "users": [
       {
         "username": "CHANGE_ME",
-        "password": "CHANGE_ME"
+        "password": "CHANGE_ME",
+        "role": "owner"
       }
     ]
   },
