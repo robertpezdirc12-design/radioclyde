@@ -31,6 +31,10 @@ const els = {
   volume: $('volume-slider'),
   likeButton: $('like-button'),
   shareButton: $('share-button'),
+  streamFormatWrap: $('stream-format-wrap'),
+  streamFormatButton: $('stream-format-button'),
+  streamFormatLabel: $('stream-format-label'),
+  streamFormatPopover: $('stream-format-popover'),
   miniPlayer: $('mini-player'),
   miniPlay: $('mini-play'),
   miniArt: $('mini-art'),
@@ -43,6 +47,12 @@ const els = {
   themeButton: $('theme-button'),
   themePopover: $('theme-popover'),
   status: $('player-status'),
+  transportNote: $('transport-note'),
+  embedTheme: $('embed-theme'),
+  embedWidth: $('embed-width'),
+  embedHeight: $('embed-height'),
+  embedCode: $('embed-code'),
+  embedCopy: $('embed-copy'),
   historyList: $('history-list'),
   historyEmpty: $('history-empty'),
   historyError: $('history-error'),
@@ -121,6 +131,18 @@ function setStatus(text, cls = '') {
 
 function show(node, yes) {
   node.hidden = !yes;
+}
+
+// Transport honesty: a listener reaching the station over plain HTTP on a
+// non-local host can hit mobile-Safari mixed-content blocks. Say so once,
+// without redirecting or changing the stream -- the owner still decides how
+// to terminate TLS (Cloudflare Tunnel / reverse proxy / Let's Encrypt).
+function showTransportNote() {
+  const remote = !['localhost', '127.0.0.1', '::1'].includes(location.hostname);
+  if (location.protocol !== 'http:' || !remote) return;
+  els.transportNote.textContent =
+    'Povezava ni šifrirana (HTTP). Nekateri mobilni brskalniki lahko zato blokirajo predvajanje -- če se tok ne zažene, poskusi z HTTPS naslovom postaje.';
+  show(els.transportNote, true);
 }
 
 // ---------- response-ordering guards ----------
@@ -790,10 +812,104 @@ async function checkRequest() {
 let stationStreams = null;        // [{url, format, bitrate}] from station.streams
 let opusPinnedToMp3 = false;      // session-permanent downgrade after an Opus error
 let currentStreamIsOpus = false;  // what player.src currently points at
+let currentStreamFormat = 'mp3';  // exact chosen mount, for honest error messages
 
 function updateStationStreams(station) {
+  const previous = stationStreams;
   stationStreams = Array.isArray(station && station.streams) ? station.streams : null;
+  renderStreamFormats();
+  // A format that disappears from station.streams (owner disabled its mount)
+  // must not leave the player pinned to a dead URL. Fall back to auto.
+  if (formatPreference !== 'auto' && !streamFormatAvailable(formatPreference)) {
+    formatPreference = 'auto';
+    writeStreamFormatPreference('auto');
+    renderStreamFormats();
+    if (streamStarted && previous !== stationStreams) restartStreamForFormat();
+  }
 }
+
+// ---------- stream format choice ----------
+// Auto stays the default and keeps the exact previous behaviour (Opus when
+// the browser can play it and the station publishes it, MP3 otherwise).
+// An explicit choice is persisted per listener and survives reloads; it may
+// only name a format the station actually publishes.
+const FORMAT_KEY = 'radioclyde-stream-format';
+const FORMAT_LABELS = { auto: 'Samodejno', mp3: 'MP3', opus: 'Opus', flac: 'FLAC' };
+let formatPreference = readStreamFormatPreference();
+
+function readStreamFormatPreference() {
+  try {
+    const saved = localStorage.getItem(FORMAT_KEY);
+    return saved && Object.hasOwn(FORMAT_LABELS, saved) ? saved : 'auto';
+  } catch { return 'auto'; }
+}
+
+function writeStreamFormatPreference(value) {
+  try { localStorage.setItem(FORMAT_KEY, value); } catch { /* private mode */ }
+}
+
+function streamFormatAvailable(format) {
+  if (format === 'mp3') return true; // /stream is the universal floor
+  return Boolean(stationStreams?.some((s) => s && s.format === format && s.url));
+}
+
+function streamFormatUrl(format) {
+  if (format === 'mp3') return '/stream';
+  if (format === 'opus') return opusStreamUrl();
+  const flac = stationStreams?.find((s) => s && s.format === 'flac' && s.url);
+  return flac ? flac.url : null;
+}
+
+function renderStreamFormats() {
+  const available = ['mp3', 'opus', 'flac'].filter(streamFormatAvailable);
+  show(els.streamFormatWrap, available.length > 1);
+  els.streamFormatLabel.textContent = FORMAT_LABELS[formatPreference] ?? 'Samodejno';
+  els.streamFormatButton.setAttribute(
+    'title',
+    formatPreference === 'auto' ? 'Samodejno: Opus, če je podprt, sicer MP3' : `Tok: ${FORMAT_LABELS[formatPreference]}`
+  );
+  const options = ['auto', ...available].map((format) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip-btn format-option';
+    b.dataset.format = format;
+    b.setAttribute('role', 'radio');
+    b.setAttribute('aria-checked', String(format === formatPreference));
+    b.textContent = FORMAT_LABELS[format];
+    return b;
+  });
+  els.streamFormatPopover.replaceChildren(...options);
+}
+
+function setStreamFormatPopover(open) {
+  els.streamFormatPopover.hidden = !open;
+  els.streamFormatButton.setAttribute('aria-expanded', String(open));
+}
+
+function restartStreamForFormat() {
+  const wasPlaying = !player.paused;
+  startStream();
+  if (wasPlaying) player.play().catch(() => setStatus('Predvajanja ni bilo mogoče nadaljevati -- poskusi znova.', 'is-error'));
+}
+
+els.streamFormatButton.addEventListener('click', () => setStreamFormatPopover(els.streamFormatPopover.hidden));
+els.streamFormatPopover.addEventListener('click', (event) => {
+  const button = event.target.closest('.format-option');
+  if (!button) return;
+  const format = button.dataset.format;
+  if (!streamFormatAvailable(format)) return;
+  formatPreference = format;
+  writeStreamFormatPreference(format);
+  renderStreamFormats();
+  setStreamFormatPopover(false);
+  els.streamFormatButton.focus();
+  if (streamStarted) restartStreamForFormat();
+});
+document.addEventListener('click', (event) => {
+  if (els.streamFormatPopover.hidden) return;
+  if (event.target?.closest?.('#stream-format-wrap')) return;
+  setStreamFormatPopover(false);
+});
 
 function canPlayOpus() {
   try {
@@ -819,6 +935,10 @@ function opusStreamUrl() {
 }
 
 function pickStreamSrc() {
+  if (formatPreference === 'mp3') return '/stream';
+  if (formatPreference === 'opus' || formatPreference === 'flac') {
+    return streamFormatUrl(formatPreference) || '/stream';
+  }
   const opus = canPlayOpus() ? opusStreamUrl() : null;
   return opus || '/stream';
 }
@@ -829,6 +949,9 @@ function pickStreamSrc() {
 function startStream() {
   const src = pickStreamSrc();
   currentStreamIsOpus = src !== '/stream';
+  currentStreamFormat = formatPreference === 'auto'
+    ? (currentStreamIsOpus ? 'opus' : 'mp3')
+    : formatPreference;
   player.src = src;
   streamStarted = true;
   setStatus('Povezujem s tokom …');
@@ -925,11 +1048,20 @@ player.addEventListener('error', () => {
   // An Opus mount error pins MP3 for the session (SUB/WAVE's rule: a
   // failing mount must not re-arm on the next press) and retries once on
   // the MP3 floor before reporting failure honestly.
-  if (currentStreamIsOpus) {
+  if (currentStreamIsOpus || (currentStreamFormat !== 'mp3' && currentStreamFormat !== 'opus')) {
+    const failed = FORMAT_LABELS[currentStreamFormat] ?? currentStreamFormat;
     opusPinnedToMp3 = true;
     currentStreamIsOpus = false;
+    // An explicit choice that fails is downgraded to the MP3 floor and
+    // PERSISTED, so a reload does not silently re-arm the dead mount.
+    if (formatPreference !== 'auto') {
+      formatPreference = 'mp3';
+      writeStreamFormatPreference('mp3');
+      renderStreamFormats();
+    }
+    currentStreamFormat = 'mp3';
     if (streamStarted) {
-      setStatus('Opus tok ni dosegljiv -- preusmerjam na MP3 …', 'is-warn');
+      setStatus(`${failed} tok ni dosegljiv -- preusmerjam na MP3 …`, 'is-warn');
       player.src = '/stream';
       player.play().catch(() => {});
       return;
@@ -1374,6 +1506,10 @@ document.addEventListener('keydown', (e) => {
     } else if (!els.themePopover.hidden) {
       setThemePopover(false);
       els.themeButton.focus();
+      e.preventDefault();
+    } else if (!els.streamFormatPopover.hidden) {
+      setStreamFormatPopover(false);
+      els.streamFormatButton.focus();
       e.preventDefault();
     }
     return;
@@ -2299,6 +2435,44 @@ async function setPushStatus(text, showButton) {
   els.pushButton.hidden = showButton !== true;
 }
 
+// ---------- embed builder ----------
+// The iframe URL is built from location.origin, not a hardcoded domain, so
+// it stays correct on localhost, a LAN address and a public tunnel alike.
+// Values are clamped/normalised before they reach the textarea; the embed
+// page validates the theme again on its side (defence in depth).
+function renderEmbedCode() {
+  if (!els.embedCode) return;
+  const theme = ['klasika', 'jutro', 'vinil', 'terminal'].includes(els.embedTheme?.value)
+    ? els.embedTheme.value
+    : 'klasika';
+  const width = Math.min(800, Math.max(240, Number(els.embedWidth?.value) || 360));
+  const height = Math.min(200, Math.max(80, Number(els.embedHeight?.value) || 100));
+  const url = `${location.origin}/embed.html?theme=${encodeURIComponent(theme)}`;
+  els.embedCode.value =
+    `<iframe src="${url}" width="${width}" height="${height}" ` +
+    'style="border:0;border-radius:12px" title="Radio Markec v živo" ' +
+    'allow="autoplay"></iframe>';
+}
+
+for (const field of [els.embedTheme, els.embedWidth, els.embedHeight]) {
+  field?.addEventListener('input', renderEmbedCode);
+  field?.addEventListener('change', renderEmbedCode);
+}
+els.embedCopy?.addEventListener('click', async () => {
+  const text = els.embedCode.value;
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      shareTransientStatus('Koda za vgradnjo je kopirana.', 'is-ok');
+      return;
+    } catch { /* fall through to the selectable textarea */ }
+  }
+  els.embedCode.focus();
+  els.embedCode.select();
+  shareTransientStatus('Kodo izberi ročno in jo kopiraj.', 'is-warn');
+});
+renderEmbedCode();
+
 async function renderPushState() {
   const note = pushCapabilitiesNote();
   if (note) {
@@ -2394,6 +2568,7 @@ els.pushButton.addEventListener('click', onPushButtonClick);
 
 renderFavs();
 renderPushState();
+showTransportNote();
 fetchNowPlaying();
 fetchHistory();
 fetchTopListened();

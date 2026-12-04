@@ -227,7 +227,8 @@ body {
 [data-theme="jutro"] .hero-art,
 [data-theme="jutro"] .hero-art-fallback,
 [data-theme="jutro"] .sleep-popover,
-[data-theme="jutro"] .theme-popover {
+[data-theme="jutro"] .theme-popover,
+[data-theme="jutro"] .format-popover {
   box-shadow: 0 18px 50px rgba(64, 52, 38, 0.35);
 }
 
@@ -441,6 +442,9 @@ body {
   box-shadow: 0 10px 30px var(--play-glow);
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
+/* Nekateri brskalniki ne uporabijo UA [hidden] za inline SVG, zato stanje
+   gumba izrecno skrijemo -- sicer sta play in pause vidna hkrati. */
+.play-btn svg[hidden], .mini-play svg[hidden] { display: none; }
 .play-btn:hover { transform: scale(1.05); }
 .play-btn:active { transform: scale(0.97); }
 .play-btn[aria-pressed="true"] { box-shadow: 0 10px 30px var(--play-glow-2); }
@@ -686,6 +690,36 @@ body {
 .status-badge.pending { background: rgba(251, 191, 36, 0.15); color: var(--warn); }
 .status-badge.approved { background: rgba(52, 211, 153, 0.15); color: var(--ok); }
 .status-badge.rejected { background: rgba(248, 113, 113, 0.15); color: var(--err); }
+
+/* Pošteno opozorilo o prenosu: samo za oddaljene HTTP obiskovalce. */
+.transport-note {
+  margin: 10px 0 0;
+  padding: 8px 12px;
+  border: 1px solid var(--card-edge);
+  border-left: 3px solid var(--warn);
+  border-radius: var(--radius-sm);
+  background: var(--bg-soft);
+  color: var(--text-dim);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+/* Graditelj vdelave: kontrola je v isti vrstici na širokem zaslonu. */
+.embed-controls {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 10px 0;
+}
+.embed-controls input[type="number"] { max-width: 110px; }
+.embed-code {
+  width: 100%;
+  resize: vertical;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
 
 /* ---- footer ---- */
 .footer {
@@ -945,6 +979,41 @@ body {
 .sleep-popover[hidden] { display: none; }
 .sleep-popover .chip-btn[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
 .sleep-popover .chip-btn:disabled { opacity: 0.55; cursor: default; }
+
+/* Izbira formata toka: isti vzorec kot spanje -- gumb odpre popover nad
+   seboj, izbrana možnost dobi obrobo v barvi poudarka. */
+.stream-format-wrap { position: relative; }
+.format-toggle {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--card-edge);
+  background: var(--bg-soft);
+  color: var(--text-dim);
+  padding: 7px 14px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.format-toggle:hover { color: var(--text); border-color: var(--accent); }
+.format-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 140px;
+  padding: 10px;
+  background: var(--bg-soft);
+  border: 1px solid var(--card-edge);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5);
+}
+.format-popover[hidden] { display: none; }
+.format-popover .chip-btn[aria-checked="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
 
 /* ---- teme: izbirnik ---- */
 /* Teme (theme picker): sprožilec je navaden .icon-btn v zgornji vrstici,

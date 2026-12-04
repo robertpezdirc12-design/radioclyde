@@ -21,7 +21,9 @@
 // serving the precached copy until the background refresh completes.
 // v5: listener shell gains the external-player (M3U/PLS) card and the
 // keyboard-shortcuts help in the footer; index.html + style.css changed.
-const VERSION = 'rc-pwa-v5';
+// v6: stream-format picker, HTTP transport note and embed builder; all three
+// shell assets (index.html, app.js, style.css) changed.
+const VERSION = 'rc-pwa-v6';
 const PRECACHE = [
   '/',
   '/app.js',

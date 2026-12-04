@@ -6,11 +6,25 @@
   <meta name="description" content="Radio Markec -- predvajalnik za vgradnjo (embed).">
   <title>Radio Markec</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <script>
+    (function () {
+      var allowed = ['klasika', 'jutro', 'vinil', 'terminal'];
+      var wanted = new URLSearchParams(location.search).get('theme');
+      document.documentElement.dataset.theme = allowed.indexOf(wanted) === -1 ? 'klasika' : wanted;
+    })();
+  </script>
   <style>
     /* Self-contained embed player: dark station palette, no dependencies on
        the main page's css/js so it can't regress the listener app and vice
        versa. Fits a 100%x100% iframe at any size. */
     :root { --bg: #0a0c12; --card: #141926; --edge: #232b3d; --text: #e7ebf4; --dim: #9aa3b8; --accent: #7c5cff; --accent2: #ff4d8d; }
+    /* Four skins mirror the listener page's palettes. A ?theme= value is
+       validated by the inline script below before it reaches the DOM, so a
+       stale or arbitrary parameter can never inject a stylesheet. */
+    html[data-theme="jutro"] { --bg: #f7f3ec; --card: #fbf8f1; --edge: #ddd2be; --text: #2b2118; --dim: #6b5d4d; --accent: #c2410c; --accent2: #9a3412; }
+    html[data-theme="vinil"] { --bg: #17120e; --card: #251e17; --edge: #40352a; --text: #f0e6d2; --dim: #c0b096; --accent: #e6b04c; --accent2: #c97b3d; }
+    html[data-theme="terminal"] { --bg: #060a07; --card: #0e1812; --edge: #1d3324; --text: #cdf2d3; --dim: #6f9d79; --accent: #4ade80; --accent2: #22c55e; }
+    html[data-theme="terminal"] body { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
     * { box-sizing: border-box; }
     html, body { height: 100%; }
     body {
