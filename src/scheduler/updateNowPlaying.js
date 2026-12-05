@@ -28,6 +28,7 @@
 // every show missed instead of picking up wherever real time now is.
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { config } from '../config/index.js';
 import { createLogger } from '../lib/logger.js';
 import * as scheduleUtil from './scheduleUtil.js';
@@ -266,7 +267,7 @@ async function main() {
   await updateNowPlaying();
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   main().catch((err) => {
     log(`ERROR: ${err.stack || err.message}`);
     process.exitCode = 1;

@@ -26,6 +26,7 @@
 // the single-pipeline architecture.
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { config } from '../config/index.js';
 import { createLogger } from '../lib/logger.js';
 import { parseArgs } from '../lib/args.js';
@@ -188,7 +189,7 @@ async function main() {
   console.log(markdown);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   main().catch((err) => {
     log(`ERROR: ${err.stack || err.message}`);
     process.exitCode = 1;

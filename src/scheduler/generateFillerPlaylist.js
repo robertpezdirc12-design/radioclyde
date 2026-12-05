@@ -7,6 +7,7 @@
 // played pool that narrow curated shows (single-artist, etc.) draw from.
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { config } from '../config/index.js';
 import { createLogger } from '../lib/logger.js';
 import { fetchAllTracksAny } from '../auto/librarySource.js';
@@ -175,7 +176,7 @@ async function main() {
   console.log(`Filler playlist: ${trackCount} tracks -> ${config.paths.fillerPath}`);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   main().catch((err) => {
     log(`ERROR: ${err.stack || err.message}`);
     process.exitCode = 1;

@@ -12,6 +12,7 @@
 // (`node src/scheduler/scheduler.js`) for local debugging.
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { config } from '../config/index.js';
 import { createLogger } from '../lib/logger.js';
 import * as scheduleUtil from './scheduleUtil.js';
@@ -291,6 +292,6 @@ export function startScheduler() {
   log('Scheduler started.');
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   startScheduler();
 }

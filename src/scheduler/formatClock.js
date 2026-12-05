@@ -72,6 +72,7 @@
 // pruneStaleBedClips().
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { config } from '../config/index.js';
@@ -712,7 +713,7 @@ async function mainTrigger(kind, showId) {
   console.log(`Manual bed fired: ${result.key} -> ${result.clip}`);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [, , cmd, kindArg, showIdArg] = process.argv;
   const invocation =
     cmd === 'trigger' ? mainTrigger(kindArg ?? 'weather', showIdArg ?? null) : main();

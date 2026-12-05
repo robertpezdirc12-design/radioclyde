@@ -69,6 +69,7 @@
 import { execFile } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import { config } from '../config/index.js';
 import { createLogger } from '../lib/logger.js';
@@ -820,7 +821,7 @@ function writeIndex(doc) {
 
 // Standalone runnable: `node src/lib/autocue.js <file> [file...]` prints one
 // JSON result per file -- the documented manual-verification path.
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const files = process.argv.slice(2);
   if (!files.length) {
     console.error('usage: node src/lib/autocue.js <audiofile> [audiofile...]');

@@ -32,6 +32,7 @@
 // 2026-07-29, see radio.liq's scrobble block).
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { createLogger } from '../lib/logger.js';
 
 const log = createLogger('station');
@@ -150,7 +151,7 @@ Primeri:
   node src/liquidsoap/stampTransitionFlags.js data/filler.m3u --clear all`);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const args = process.argv.slice(2);
   const file = args[0];
   const has = (name) => args.includes(name);

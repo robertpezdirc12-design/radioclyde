@@ -461,7 +461,11 @@ describe('structural wiring pins (the silent-reversion guard)', () => {
     assert.ok(source.includes("console.log('Backup skipped: no config.backup.dir configured.');"));
     // Manual runs deserve a non-zero exit when a source failed.
     assert.ok(source.includes('process.exitCode = 1'));
-    // Main-guard unchanged.
-    assert.ok(source.includes("if (import.meta.url === `file://${process.argv[1]}`) {"));
+    // Main-guard unchanged in INTENT: run main() only when this file is the
+    // entry point. Pinned as pathToFileURL(...).href, not the old
+    // `file://${process.argv[1]}` string -- that compared file:///C:/... with
+    // file://C:/... on Windows, never matched, and every guarded CLI
+    // (generate-script, backup, cleanup-shows, ...) silently ran nothing.
+    assert.ok(source.includes('if (import.meta.url === pathToFileURL(process.argv[1]).href) {'));
   });
 });

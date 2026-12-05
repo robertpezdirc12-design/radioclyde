@@ -44,6 +44,7 @@
 // dukerja v radio.liq (0,02 / 0,008).
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { config } from '../config/index.js';
@@ -173,7 +174,7 @@ async function main(argv) {
   process.exitCode = 1;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   main(process.argv.slice(2)).catch((err) => {
     log(`ERROR: ${err.stack || err.message}`);
     process.exitCode = 1;

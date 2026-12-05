@@ -17,6 +17,7 @@
 // library / Liquidsoap unreachable) is written back into that note so the
 // studio dashboard shows the truth without a round trip.
 import fs from 'node:fs';
+import { pathToFileURL } from 'node:url';
 import { config } from '../config/index.js';
 import { createLogger } from '../lib/logger.js';
 import { sendCommand } from './telnetClient.js';
@@ -178,7 +179,7 @@ async function main(argv) {
   process.exitCode = 1;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   main(process.argv.slice(2)).catch((err) => {
     log(`ERROR: ${err.stack || err.message}`);
     process.exitCode = 1;

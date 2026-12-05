@@ -10,6 +10,7 @@
 // yesterday-dated show must not be removed early.
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { config } from '../config/index.js';
 import { createLogger } from '../lib/logger.js';
 import { pruneOldEntries } from '../producer/history.js';
@@ -321,7 +322,7 @@ async function main() {
   console.log(`Cleanup complete: removed ${removed} occurrence director${removed === 1 ? 'y' : 'ies'}.`);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   main().catch((err) => {
     log(`ERROR: ${err.stack || err.message}`);
     process.exitCode = 1;

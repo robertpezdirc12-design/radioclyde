@@ -45,6 +45,7 @@
 // REGISTER the job, so the station behaves byte-identically to pre-B2).
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { config } from '../config/index.js';
@@ -308,7 +309,7 @@ async function main() {
   );
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   main().catch((err) => {
     log(`ERROR: ${err.stack || err.message}`);
     process.exitCode = 1;

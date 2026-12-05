@@ -31,6 +31,7 @@
 // missing playlist as not-directed and leaves the current show playing.
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { createLogger } from '../lib/logger.js';
 import {
   loadSchedule,
@@ -202,7 +203,7 @@ function main() {
   );
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
     main();
   } catch (err) {
