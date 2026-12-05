@@ -339,10 +339,12 @@ node scripts/duo-hour.mjs 1 6 7     # one hour for tomorrow, isolated process
 node pre-generate-clips.mjs         # normal clip pre-generation (duo included)
 ```
 
-Output: `<dataDir>/pre-generated/duo_<showId>_<date>/h06_000_banter_marko.wav`
-… plus a `manifest.json` listing every clip's persona, type, absolute start
-second and rendered text. The studio **Diagnostics → Duo oddaje** card shows
-the configuration and whether today's/tomorrow's manifest is ready.
+Output:
+`<dataDir>/pre-generated/duo_<showId>_<date>/h06_000_banter_marko.wav` …
+plus `duo_<showId>_<date>.manifest.json` in the same directory, listing every
+clip's persona, type, absolute start second and rendered text. The studio
+**Diagnostics → Duo oddaje** card shows the configuration and whether
+today's/tomorrow's manifest is ready.
 
 The playout bridge (`src/auto/duoProducer.js`) builds a regular `script.md`
 from that manifest plus rule-selected library tracks. `src/auto/voice.js`
