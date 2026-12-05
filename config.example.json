@@ -317,6 +317,16 @@
       "personas": {
         "elena": {
           "edgeVoice": "sl-SI-PetraNeural"
+        },
+        "marko": {
+          "edgeVoice": "sl-SI-RokNeural",
+          "piperVoice": "sl_SI-artur-medium",
+          "piperSpeaker": 0
+        },
+        "anja": {
+          "edgeVoice": "sl-SI-PetraNeural",
+          "piperVoice": "sl_SI-artur-medium",
+          "piperSpeaker": 1
         }
       }
     },
@@ -345,5 +355,45 @@
     "leadMinutes": 2,
     "checkIntervalMinutes": 1,
     "subject": "mailto:CHANGE_ME@example.com"
+  },
+  "duoShows": {
+    "enabled": true,
+    "shows": [
+      {
+        "id": "jutranji-mikrofon",
+        "title": "Jutranji mikrofon",
+        "durationMinutes": 240,
+        "personas": ["marko", "anja"],
+        "segments": ["banter", "news", "traffic", "weather", "music-link", "feature", "tease"],
+        "repeatWindowDays": 7,
+        "description": "Dva voditelja — klepet, novice, vreme, promet, glasba. Sproščeno, naravno, z dozami ironije.",
+        "tone": "spreten, tople, naravno, z dozami ironije",
+        "trackSelection": "pop-rock 80-00, noviji hiti, lokalni izvajalci",
+        "duoFormat": {
+          "anchor": "marko",
+          "cohost": "anja",
+          "banterWindows": [
+            { "atMinutes": [15, 45], "durationSec": [90, 180], "prompt": "banter" },
+            { "atMinutes": [5, 35], "durationSec": [60, 120], "prompt": "music-link" }
+          ],
+          "benchmarks": {
+            "topOfHour": { "role": "anchor", "include": ["news", "id", "music"] },
+            "bottomOfHour": { "role": "anchor", "include": ["news-brief", "id"] },
+            "trafficWeather": { "role": "cohost", "everyMinutes": 10, "offset": 8 }
+          }
+        }
+      }
+    ],
+    "templates": {
+      "_doc": "Neobvezen inline override: vsak tukaj imenovan slot ZAMENJA istovetni slot iz duoPrompts.json (dobesedna govorjena besedila, ne LLM prompti). Banter/feature variante nosijo 'turns' ([{p:'anchor'|'cohost', t:'...'}]) -- dva glasova se izmenjujeta. Pustite prazno ({}), da ostanejo slovenske privzete šablone iz duoPrompts.json.",
+      "banter": [],
+      "music-link": [],
+      "tease": [],
+      "traffic": [],
+      "weather": [],
+      "topOfHour": [],
+      "bottomOfHour": [],
+      "feature": []
+    }
   }
 }

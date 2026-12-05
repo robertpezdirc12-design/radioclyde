@@ -310,6 +310,47 @@ phases hand off through.
   what a block would schedule right now, and the studio API exposes live
   previews — [analysis §4.4](docs/ready-made-scripts-analysis.md).
 
+## Duo-host shows (two presenters, one format clock)
+
+A show can be produced as a **two-presenter morning duo** instead of the
+usual single-DJ script. `config.duoShows.shows[]` defines the show schema
+(`anchor`, `cohost`, banter/music-link windows, top/bottom-of-hour and
+traffic/weather benchmarks); `duoPrompts.json` holds the actual Slovenian
+spoken lines. The format clock (`src/auto/formatClock.js`) turns one schema
+into fixed slots — ID/news at `:00` and `:30`, traffic/weather at `:08`/`:38`,
+banter at `:15`/`:45`, music-link at `:05`/`:35`, a tease before the hour ends.
+
+Banter and feature variants carry **turn lists**
+(`{ "turns": [{ "p": "anchor", "t": "..." }, { "p": "cohost", "t": "..." }] }`),
+so two different voices really alternate — the co-host answers the anchor
+instead of one voice reading a monologue. `marko` speaks with
+`sl-SI-RokNeural`, `anja` with `sl-SI-PetraNeural` (Edge) or distinct local
+Piper voices. Everything stays template-based: **no language model is called**.
+
+Generation is deterministic (FNV-1a seeds over show/date/hour/slot), and
+`src/auto/duoContext.js` supplies **real news (RTV Slovenija) and weather
+(Open-Meteo)**. There is no traffic feed in this station, so traffic lines
+say plainly that traffic data is unavailable — never a fabricated jam.
+Music-link lines are deliberately track-agnostic: the actual track is chosen
+later at direct time, so a clip never names a song that will not air.
+
+```
+node scripts/duo-hour.mjs 1 6 7     # one hour for tomorrow, isolated process
+node pre-generate-clips.mjs         # normal clip pre-generation (duo included)
+```
+
+Output: `<dataDir>/pre-generated/duo_<showId>_<date>/h06_000_banter_marko.wav`
+… plus a `manifest.json` listing every clip's persona, type, absolute start
+second and rendered text. The studio **Diagnostics → Duo oddaje** card shows
+the configuration and whether today's/tomorrow's manifest is ready.
+
+The playout bridge (`src/auto/duoProducer.js`) builds a regular `script.md`
+from that manifest plus rule-selected library tracks. `src/auto/voice.js`
+resolves `duo:` slots by byte-copying the prepared WAV, so directing a duo
+show costs milliseconds per segment and needs no TTS or network at airtime.
+The director, Liquidsoap playlist, metadata annotations and asrun are the
+**same code paths as every other show**.
+
 ## Meet the DJs
 
 Each persona has its own photo, shown alongside its voice in the web

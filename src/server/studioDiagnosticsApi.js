@@ -4,6 +4,7 @@
 // current track, schedule block, recent errors, last successful metadata
 // update). One endpoint, every number measured -- see diagnosticsUtil.js for
 // the honest-failure rules.
+import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { config } from '../config/index.js';
@@ -67,6 +68,37 @@ export function registerStudioDiagnosticsApi(fastify) {
           filler: playlistStats(config.paths.fillerPath),
         },
         lastMetadataUpdate: playlistStats(config.paths.nowPlayingTrackPath).mtime,
+      },
+      // Duo-host shows (Val 35): what's configured and whether a clip batch
+      // for today/tomorrow exists in data/pre-generated/duo_<id>_<date>/.
+      duoShows: {
+        enabled: Boolean(config.duoShows?.enabled),
+        shows: (config.duoShows?.shows ?? []).map((s) => ({
+          id: s.id,
+          title: s.title,
+          anchor: s.duoFormat?.anchor ?? null,
+          cohost: s.duoFormat?.cohost ?? null,
+          banterWindows: (s.duoFormat?.banterWindows ?? []).map((w) => ({
+            atMinutes: w.atMinutes ?? [],
+            prompt: w.prompt ?? null,
+          })),
+        })),
+        manifests: (config.duoShows?.shows ?? []).flatMap((s) => {
+          const base = path.join(config.dataDir, 'pre-generated');
+          return [0, 1].map((offset) => {
+            const d = new Date(Date.now() + offset * 86_400_000);
+            const tz = config.weather?.timezone ?? 'UTC';
+            const dateStr = new Intl.DateTimeFormat('sv-SE', { timeZone: tz }).format(d);
+            const file = path.join(base, `duo_${s.id}_${dateStr}`, `duo_${s.id}_${dateStr}.manifest.json`);
+            let ok = false;
+            let segments = null;
+            try {
+              segments = JSON.parse(fs.readFileSync(file, 'utf8')).segments?.length ?? null;
+              ok = Number.isInteger(segments);
+            } catch { ok = false; }
+            return { showId: s.id, date: dateStr, ready: ok, segments };
+          });
+        }),
       },
       stream: { icecast, mount: config.icecast.mount, publicPort: config.web.port },
       scheduler: { upcoming: getUpcomingShows(5) },

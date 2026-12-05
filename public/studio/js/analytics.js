@@ -110,14 +110,14 @@ function renderSummary(data) {
   const curValue =
     cur.reachable && cur.healthy && cur.listeners !== null && cur.listeners !== undefined
       ? String(cur.listeners)
-      : 'unknown (Icecast not answering)';
+      : 'neznano (Icecast ne odgovarja)';
   s.replaceChildren(
     kv('Zdaj (neposredna meritev)', curValue, cur.reachable && cur.healthy ? 'ok' : 'bad'),
     kv('Vrh v oknu', data.peak !== null && data.peak !== undefined ? String(data.peak) : 'ni veljavnega vzorca v oknu',
       data.peak !== null && data.peak !== undefined ? 'ok' : 'warn'),
     kv('Vrh (celoten dnevnik)', data.peakAllTime !== null && data.peakAllTime !== undefined
       ? String(data.peakAllTime)
-      : 'none yet',
+      : 'še ni podatka',
       data.peakAllTime !== null && data.peakAllTime !== undefined ? 'ok' : 'warn'),
     kv('Vzorcev v dnevniku', String(data.ledger.samples)),
     kv('Od tega vrzeli', String(data.ledger.gapSamples), data.ledger.gapSamples > 0 ? 'warn' : 'ok'),

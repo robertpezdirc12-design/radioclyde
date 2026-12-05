@@ -1,0 +1,194 @@
+{
+  "banter": [
+    {
+      "turns": [
+        {
+          "p": "anchor",
+          "t": "Vedel si, da je danes {topic}? Pravkar sem to prebral in sem moral dvakrat pomisliti."
+        },
+        {
+          "p": "cohost",
+          "t": "Seveda sem vedel. Jaz sem vedno v teku. Ti si pa očitno spal na tistem sestanku."
+        },
+        {
+          "p": "anchor",
+          "t": "Nisem spal, samo zavijal sem se v svoje misli. Tako kot ti ob vsakem kvizu."
+        }
+      ]
+    },
+    {
+      "turns": [
+        {
+          "p": "anchor",
+          "t": "{cohost}, zunaj je {weather}. Kakšna je tvoja napoved za dopoldne?"
+        },
+        {
+          "p": "cohost",
+          "t": "Moja napoved je vedno ista: da bom jaz zmrzoval, ti pa se motil. Vreme je samo izgovor."
+        }
+      ]
+    },
+    {
+      "turns": [
+        {
+          "p": "anchor",
+          "t": "{cohost}, vprašanje zate: kava ali čaj zjutraj?"
+        },
+        {
+          "p": "cohost",
+          "t": "Kava. Tri kave. Prva za budnost, druga za pogum, tretja za to, da prenesem tvoje vice."
+        },
+        {
+          "p": "anchor",
+          "t": "Torej tri kave in ena filozofija. Kot vsi veliki misleci."
+        }
+      ]
+    },
+    {
+      "turns": [
+        {
+          "p": "anchor",
+          "t": "Slušatelji, {cohost} trdi, da zna popraviti vse. Jaz trdim, da zna pokvariti še več."
+        },
+        {
+          "p": "cohost",
+          "t": "To je profesionalna deformacija. Vsak mojster najprej pove, kaj ne deluje. In pri tebi to velja za vse."
+        }
+      ]
+    },
+    {
+      "turns": [
+        {
+          "p": "anchor",
+          "t": "Kratek klepet: {topic}. Kaj praviš, {cohost}?"
+        },
+        {
+          "p": "cohost",
+          "t": "Pravim, da imamo za to samo dve minuti, preden sledi glasba. Torej bodimo hitri in neumni, kot običajno."
+        }
+      ]
+    }
+  ],
+  "music-link": [
+    {
+      "p": "cohost",
+      "t": "Sledi glasba. Vsak ima svojo pesem za jutranjo kavo — jaz imam to, ki jo prepoznam po treh notah."
+    },
+    {
+      "p": "cohost",
+      "t": "Glasba naprej. Ne vam povem naslova, da ne pokvarim presenečenja — poslušajte."
+    },
+    {
+      "p": "cohost",
+      "t": "Sledi skladba, ki jo je izbral naš urednik. Če vam ne bo všeč, veste koga poklicati."
+    },
+    {
+      "p": "cohost",
+      "t": "Nadaljujemo z glasbo. Jaz bi prisegel, da sem to slišal že tisočkrat — in vseeno mi ni dolgčas."
+    }
+  ],
+  "tease": [
+    {
+      "p": "anchor",
+      "t": "Še nekaj minut: kaj je zmagovalec našega kviza odnesel domov? Niti sam ne more verjeti. Ostani pri nas."
+    },
+    {
+      "p": "anchor",
+      "t": "Ob {nextHour} uri sledi {nextShow}. Pripravi si kavo, ker bo zanimivo."
+    },
+    {
+      "p": "anchor",
+      "t": "Po novicah ob {nextHour} uri: prometna zmeda, ki je ne smete zamuditi. Ostani z nami na {station}."
+    }
+  ],
+  "traffic": [
+    {
+      "p": "cohost",
+      "t": "Prometno stanje ob {time}: {traffic} Nadaljujemo previdno, brez dramatike."
+    },
+    {
+      "p": "cohost",
+      "t": "Hitri pogled na ceste: {traffic} Vsaj danes nihče ne vozi s cepičem na strehi."
+    },
+    {
+      "p": "cohost",
+      "t": "Promet ob {time} je takle: {traffic} Kot vedno velja: potrpežljivost je najkrajša cesta."
+    }
+  ],
+  "weather": [
+    {
+      "p": "cohost",
+      "t": "Vremenska napoved: {weather} Oblačila pripravi glede na to, ne glede na upanje."
+    },
+    {
+      "p": "cohost",
+      "t": "Pogled na nebo: {weather} {anchor}, ti pa vzemi dežnik, samo za primer."
+    },
+    {
+      "p": "cohost",
+      "t": "Vreme bo danes takole: {weather} To je vse, kar vemo. Preostalo je ugibanje."
+    }
+  ],
+  "topOfHour": [
+    {
+      "p": "anchor",
+      "t": "Dobro jutro, tu {station}, je {time}. Na vrhu ure kratke novice: {news} In potem, glasba."
+    },
+    {
+      "p": "anchor",
+      "t": "{time} na {station}. Novice na hitro: {news} Zdaj pa skladba, ki jo zaslužimo vsi."
+    }
+  ],
+  "bottomOfHour": [
+    {
+      "p": "anchor",
+      "t": "Pol ure za nami. Kratki pregled: {news} Nadaljujemo z glasbo, ostani pri nas."
+    },
+    {
+      "p": "anchor",
+      "t": "{time} pri {station}. Še ena novica, preden nadaljujemo: {news} Hvala, da si tu."
+    }
+  ],
+  "feature": [
+    {
+      "turns": [
+        {
+          "p": "anchor",
+          "t": "Kviz: kateri slovenski izvajalec je osvojil največ mednarodnih nagrad? Pišite nam!"
+        },
+        {
+          "p": "cohost",
+          "t": "In ne, izvajalci iz našega radia ne štejejo. Žal."
+        }
+      ]
+    },
+    {
+      "turns": [
+        {
+          "p": "anchor",
+          "t": "Vprašanje dneva: kaj je najbolj absurdna stvar, ki ste jo videli v prometu? {cohost}, ti začni."
+        },
+        {
+          "p": "cohost",
+          "t": "Jaz. Vsak dan. V ogledalu."
+        },
+        {
+          "p": "anchor",
+          "t": "Nič novega pod soncem. Slušatelji, vi pa pišite, resnično vas bomo poslušali."
+        }
+      ]
+    },
+    {
+      "turns": [
+        {
+          "p": "anchor",
+          "t": "Danes je {topic}. Kdo od vas praznuje tudi? Pokličite ali pišite!"
+        },
+        {
+          "p": "cohost",
+          "t": "Jaz praznujem vsak dan, ker sem živ. To je dovolj dober razlog."
+        }
+      ]
+    }
+  ]
+}

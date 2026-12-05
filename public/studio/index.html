@@ -30,7 +30,7 @@
         <li><a href="#analytics" data-view="analytics">Analitika</a></li>
         <li><a href="#diagnostics" data-view="diagnostics">Diagnostika</a></li>
       </ul>
-      <a class="sidebar-back" href="/" title="Odpri poslušalski vmesnik">&#8592; Poslušalec</a>
+      <a class="sidebar-back" href="/" title="Odpri poslušalski vmesnik" aria-label="Odpri poslušalski vmesnik">&#8592; <span class="back-label">Poslušalec</span></a>
     </nav>
 
     <main class="content">
@@ -80,7 +80,7 @@
         <div id="shows-list-view">
           <h1>Oddaje</h1>
           <div class="toolbar">
-            <input id="shows-search" type="search" placeholder="Search shows...">
+            <input id="shows-search" type="search" placeholder="Iskanje oddaj &hellip;">
             <button id="new-show-button" type="button" class="btn btn-primary">Nova oddaja</button>
           </div>
           <div class="card">
@@ -217,7 +217,7 @@
             </thead>
             <tbody id="requests-table-body"></tbody>
           </table>
-          <p class="empty-note" id="requests-empty" hidden>No requests yet.</p>
+          <p class="empty-note" id="requests-empty" hidden>Še ni zahtevkov.</p>
         </div>
       </section>
 
@@ -273,8 +273,8 @@
         </div>
         <div class="card">
           <div class="toolbar">
-            <h2 style="margin:0">Library</h2>
-            <input id="library-search" type="search" class="input-inline" placeholder="Search artist / title / album...">
+            <h2 class="toolbar-title">Knjižnica</h2>
+            <input id="library-search" type="search" class="input-inline" placeholder="Iskanje po izvajalcu / naslovu / albumu&hellip;">
             <span id="library-count" class="muted"></span>
           </div>
           <p class="view-hint" id="library-note" hidden></p>
@@ -374,9 +374,14 @@
           </div>
         </div>
         <div class="card">
+          <h2>Duo oddaje (dva voditelja)</h2>
+          <div id="diag-duo" class="kv-list"></div>
+          <p class="empty-note" id="diag-duo-empty" hidden>V konfiguraciji ni definiranih duo oddaj (config.duoShows).</p>
+        </div>
+        <div class="card">
           <h2>Nedavne napake (obroč procesa)</h2>
           <ul id="diag-errors" class="data-list"></ul>
-          <p class="empty-note" id="diag-errors-empty" hidden>No process-level errors recorded.</p>
+          <p class="empty-note" id="diag-errors-empty" hidden>Zabeleženih ni nobenih napak na ravni procesa.</p>
         </div>
         <div class="card">
           <h2>Zapisi dnevnika</h2>

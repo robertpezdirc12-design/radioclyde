@@ -44,7 +44,7 @@ export async function loadLibrary() {
     const data = await api(`/api/library${search ? `?search=${encodeURIComponent(search)}` : ''}`);
     if (mine !== librarySeq) return; // a newer keystroke's search already answered
 
-    el('library-count').textContent = `${data.filteredTotal} of ${data.total} tracks`;
+    el('library-count').textContent = `${data.filteredTotal} od ${data.total} skladb`;
     const note = el('library-note');
     if (data.note) {
       note.textContent = data.note;
@@ -81,20 +81,20 @@ export async function loadRotation() {
     summary.replaceChildren();
 
     summary.append(
-      kv('Rotation window', `${data.windowHours} h`),
-      kv('Filler pool size', data.poolSize ?? 'not configured'),
-      kv('Recently played entries', String(data.recentlyPlayed.length))
+      kv('Okno rotacije', `${data.windowHours} h`),
+      kv('Velikost nabora filler', data.poolSize ?? 'ni nastavljeno'),
+      kv('Nedavno predvajanih vnosov', String(data.recentlyPlayed.length))
     );
 
     const offenders = data.offenders ?? [];
     const offenderBlock = document.createElement('div');
     offenderBlock.className = offenders.length ? 'warn-block' : 'ok-block';
     offenderBlock.textContent = offenders.length
-      ? `${offenders.length} track(s) aired 2+ times inside the ${data.windowHours}h window:`
-      : `No track repeated inside the ${data.windowHours}h rotation window.`;
+      ? `${offenders.length} skladb je bilo v oknu ${data.windowHours} h predvajanih 2+ krat:`
+      : `Nobena skladba se v oknu rotacije ${data.windowHours} h ni ponovila.`;
     summary.append(offenderBlock);
     for (const o of offenders.slice(0, 10)) {
-      summary.append(kv(`${o.artist} — ${o.title}`, `${o.count}× (last ${new Date(o.lastPlayedAt).toLocaleString('sl-SI')})`, o.count >= 3 ? 'bad' : 'warn'));
+      summary.append(kv(`${o.artist} — ${o.title}`, `${o.count}× (nazadnje ${new Date(o.lastPlayedAt).toLocaleString('sl-SI')})`, o.count >= 3 ? 'bad' : 'warn'));
     }
 
     el('rotation-history').replaceChildren(...data.recentlyPlayed.slice(0, 15).map(historyRow));

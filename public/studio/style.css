@@ -195,10 +195,163 @@ h2 {
   gap: 1.5rem;
 }
 
+/* Ozek zaslon: stranska vrstica se je prej zložila v stolpec in zavzela
+   celoten prvi zaslon (11 povezav + 3 skupine + nazaj), zato je bilo treba
+   do vsebine vedno scrollati. Zdaj je iz nje kompakten lepljiv trak:
+   vrstica z blagovno znamko, druga pa vodoravno drseča navigacija. Vsebina
+   se začne takoj pod ~80 px, navigacija pa ostane dosegljiva med
+   scrollanjem, ker je trak `position: sticky`. */
 @media (max-width: 720px) {
   .shell { flex-direction: column; }
-  .sidebar { flex: 0 0 auto; }
-  .columns { grid-template-columns: 1fr; }
+
+  .sidebar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    flex: 0 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem 0.6rem;
+    padding: 0.55rem 0.75rem;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* "RADIO MARKEC / STUDIO" v eni vrstici, da glava ostane nizka. */
+  .brand {
+    margin: 0;
+    padding: 0;
+    font-size: 0.78rem;
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+  .brand br { display: none; }
+  .brand span { margin-left: 0.35rem; }
+
+  /* Vloga je edini del glave, ki sme skrajšati -- sicer bi ob 360 px
+     vrgla gumb "Poslušalec" v drugo vrstico in glava bi spet zrasla. */
+  .studio-identity {
+    margin: 0;
+    padding: 0;
+    order: 2;
+    flex: 1 1 auto;
+    min-width: 0;
+    text-align: right;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .sidebar-back {
+    order: 3;
+    margin: 0;
+    padding: 0.3rem 0.5rem;
+    font-size: 0.76rem;
+    white-space: nowrap;
+    flex: none;
+  }
+
+  /* Vodoravni trak namesto stolpca: ena vrstica, drsenje na dotik.
+     Skupine (Oddajanje/Vsebina/Sistem) tu izginejo -- v vodoravnem traku
+     bi bile samo šum med povezavami, podatkovni data-view pa ostane enak. */
+  .nav-list {
+    order: 4;
+    flex: 1 0 100%;
+    flex-direction: row;
+    gap: 0.25rem;
+    margin: 0 -0.15rem;
+    padding: 0.15rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .nav-list::-webkit-scrollbar { display: none; }
+
+  /* Rob se zamegli samo na tisti strani, kjer je res še vsebina (razrede
+     postavi app.js glede na scrollLeft). Brez tega zadnja povezava izgleda
+     odrezana namesto "še je", z vedno vklopljenim zamahom pa bi prva
+     povezava izgledala zbledela, ko trak sploh ni drsnjen. */
+  .nav-list.can-left {
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 16px, #000 100%);
+    mask-image: linear-gradient(to right, transparent 0, #000 16px, #000 100%);
+  }
+  .nav-list.can-right {
+    -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 22px), transparent 100%);
+    mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 22px), transparent 100%);
+  }
+  .nav-list.can-left.can-right {
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 16px, #000 calc(100% - 22px), transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0, #000 16px, #000 calc(100% - 22px), transparent 100%);
+  }
+
+  .nav-list a {
+    white-space: nowrap;
+    padding: 0.38rem 0.65rem;
+    font-size: 0.82rem;
+  }
+
+  .nav-group { display: none; }
+
+  /* Najozji zasloni: gumb "Poslušalec" obdrži puščico in izgubi besedo,
+     namesto da bi glava zaradi njega prešla v tretjo vrstico. */
+  @media (max-width: 400px) {
+    .back-label { display: none; }
+    .sidebar-back { padding: 0.3rem 0.6rem; }
+  }
+
+  .content {
+    padding: 1.25rem 1rem 3rem;
+    max-width: none;
+  }
+
+  .columns { grid-template-columns: 1fr; gap: 1rem; }
+
+  h1 { font-size: 1.2rem; margin-bottom: 1rem; }
+
+  .card { padding: 1rem 1rem; margin-bottom: 1rem; }
+
+  /* Kartice s tabelo dobijo lasten vodoravni drsnik, namesto da bi tabela
+     tiho prelila rob kartice (na 360 px je stolpcev preprosto preveč).
+     Viden, tanek drsnik je edini pošten namig, da je še stolpcev desno. */
+  .card:has(> .data-table) {
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+  .card:has(> .data-table)::-webkit-scrollbar { height: 8px; }
+  .card:has(> .data-table)::-webkit-scrollbar-thumb {
+    background: var(--border-strong);
+    border-radius: 999px;
+  }
+  .data-table { font-size: 0.8rem; }
+  .data-table th, .data-table td { padding: 0.45rem 0.5rem; }
+  /* Naslov stolpca se ne sme lomiti v tri vrstice -- raje drsi vstran. */
+  .data-table th { white-space: nowrap; }
+
+  /* Seznam "čas — ime" se je ob lomu imena poravnal desno (space-between z
+     dvema elementoma), zato je bilo oko v vrstici težko slediti. Na ozkem
+     zaslonu gre čas v svojo vrstico nad ime. */
+  .data-list li { flex-direction: column; align-items: flex-start; gap: 0.1rem; }
+
+  .toolbar { flex-wrap: wrap; }
+  .toolbar input[type="search"] { flex: 1 1 100%; }
+
+  /* 220 px fiksne širine za oznako ne pusti prostora za vrednost --
+     na ozkem zaslonu se par zato zloži v dva kratka bloka. */
+  .kv-row { flex-direction: column; gap: 2px; }
+  .kv-key { width: auto; }
+
+  .form-actions { flex-wrap: wrap; }
+  .on-air-actions { flex-wrap: wrap; }
+
+  .schedule-popover {
+    left: 8px;
+    right: 8px;
+    width: auto;
+    max-width: 360px;
+  }
 }
 
 /* On Air */
@@ -442,6 +595,14 @@ h2 {
   border-radius: 7px;
   font-size: 0.85rem;
   background: var(--surface);
+}
+
+/* Naslov znotraj .toolbar (npr. Knjižnica): običajni h2 tam visi prenizko,
+   ker je poravnan z vnosnim poljem -- ta različica ga centrira. */
+.toolbar-title {
+  margin: 0;
+  align-self: center;
+  white-space: nowrap;
 }
 
 .toolbar input[type="search"]:focus {

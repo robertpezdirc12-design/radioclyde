@@ -255,6 +255,28 @@ async function synthesizeWithProvider(mode, { text, outPath, persona, slot, seed
 // (open/intro/recap/quizIntro/quizReveal/handoff/close or live:<kind>);
 // sapi/espeak speak `text` and only use the persona for voice selection.
 export async function synthesizeNoModelSpeech({ persona, slot, text, outPath, seed = '', track = null, runner = null }) {
+  // Duo shows (auto/duoProducer.js) ship finished speech clips in
+  // data/pre-generated/duo_<show>_<date>/. The script carries their relative
+  // path in the slot as `duo:<dir>/<file>.wav`; resolving it here means the
+  // SAME bytes that were previewed are what airs -- no Edge/Piper re-synthesis
+  // at direct time, no persona/voice drift, no network dependency. Works in
+  // every voiceMode() (including 'none'), because the clip already exists.
+  if (typeof slot === 'string' && slot.startsWith('duo:')) {
+    const rel = slot.slice(4);
+    const base = path.resolve(config.dataDir, 'pre-generated');
+    const src = path.resolve(base, rel);
+    // Contain the path: a script is on-disk user-editable content, so never
+    // copy from outside the pre-generated namespace.
+    if (src !== base && !src.startsWith(base + path.sep)) {
+      throw new Error(`voice/duo: clip path escapes pre-generated: ${rel}`);
+    }
+    if (!fs.existsSync(src)) {
+      throw new Error(`voice/duo: clip missing: ${src} -- regenerate the duo show clips.`);
+    }
+    fs.copyFileSync(src, outPath);
+    return true;
+  }
+
   const mode = voiceMode();
   if (mode === 'none') return false;
 

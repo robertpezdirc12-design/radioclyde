@@ -8,7 +8,7 @@ import { api } from './api.js';
 const PX_PER_MIN = 2.5;
 const DAY_HEIGHT = 24 * 60 * PX_PER_MIN;
 const WEEKDAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
-const DAY_LABELS = { monday: 'Mon', tuesday: 'Tue', wednesday: 'Wed', thursday: 'Thu', friday: 'Fri', saturday: 'Sat', sunday: 'Sun' };
+const DAY_LABELS = { monday: 'pon', tuesday: 'tor', wednesday: 'sre', thursday: 'čet', friday: 'pet', saturday: 'sob', sunday: 'ned' };
 // Every real show is a 30min slot -- snapping drag/resize/add to the same
 // grain keeps the grid always landing on a clean boundary instead of
 // producing odd times like 07:13.

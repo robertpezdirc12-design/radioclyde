@@ -36,11 +36,19 @@ function fmtWhen(iso) {
   return Number.isNaN(d.getTime()) ? String(iso) : d.toLocaleString('sl-SI');
 }
 
+// API vrača dan tedna kot angleški ključ ('monday'), ker je to pogodba
+// razporeda. Vmesnik ga prevaja tukaj -- enako kot schedule.js -- da v
+// slovenskem studiu ne ostane "monday 10:00".
+const DAY_LABELS = { monday: 'pon', tuesday: 'tor', wednesday: 'sre', thursday: 'čet', friday: 'pet', saturday: 'sob', sunday: 'ned' };
+function dayLabel(weekday) {
+  return DAY_LABELS[weekday] ?? weekday ?? '';
+}
+
 function playlistKv(container, name, stats) {
   container.append(
     kv(
       name,
-      stats.exists ? `${stats.entries} entries · updated ${fmtWhen(stats.mtime)} · ${fmtBytes(stats.sizeBytes)}` : 'missing',
+      stats.exists ? `${stats.entries} vnosov · posodobljeno ${fmtWhen(stats.mtime)} · ${fmtBytes(stats.sizeBytes)}` : 'manjka',
       stats.exists ? '' : 'bad'
     )
   );
@@ -58,28 +66,28 @@ export async function loadDiagnostics() {
     // first card; the other cards keep their last-known values, which the
     // row flags as stale. Self-heals on the next successful tick -- and no
     // more unhandled rejection per tick either.
-    el('diag-process').replaceChildren(kv('Load', `napaka pri nalaganju diagnostike: ${err.message}`, 'bad'));
+    el('diag-process').replaceChildren(kv('Nalaganje', `napaka pri nalaganju diagnostike: ${err.message}`, 'bad'));
     return;
   }
 
   el('diag-process').replaceChildren(
     kv('PID', String(d.process.pid)),
     kv('Node', d.process.nodeVersion),
-    kv('Uptime', `${Math.floor(d.process.uptimeSec / 3600)}h ${Math.floor((d.process.uptimeSec % 3600) / 60)}m`),
-    kv('Memory RSS', fmtBytes(d.process.rssBytes)),
-    kv('Heap used', fmtBytes(d.process.heapUsedBytes)),
-    kv('Platform', d.process.platform)
+    kv('Čas delovanja', `${Math.floor(d.process.uptimeSec / 3600)}h ${Math.floor((d.process.uptimeSec % 3600) / 60)}m`),
+    kv('Pomnilnik RSS', fmtBytes(d.process.rssBytes)),
+    kv('Zasedeni heap', fmtBytes(d.process.heapUsedBytes)),
+    kv('Platforma', d.process.platform)
   );
 
   const ice = d.stream.icecast;
   const streamBlock = el('diag-stream');
   streamBlock.replaceChildren(
-    kv('Icecast reachable', ice.reachable ? 'yes' : 'NO', ice.reachable ? 'ok' : 'bad'),
-    kv('Icecast healthy', ice.reachable && ice.healthy ? 'yes' : 'no / unknown'),
-    kv('Listeners', ice.listeners === null || ice.listeners === undefined ? 'unknown (no stats answer)' : String(ice.listeners)),
+    kv('Icecast dosegljiv', ice.reachable ? 'da' : 'NE', ice.reachable ? 'ok' : 'bad'),
+    kv('Icecast zdrav', ice.reachable && ice.healthy ? 'da' : 'ne / neznano'),
+    kv('Poslušalci', ice.listeners === null || ice.listeners === undefined ? 'neznano (ni odgovora s statistiko)' : String(ice.listeners)),
     kv('Mount', d.stream.mount),
-    kv('Public port', String(d.stream.publicPort)),
-    ...(ice.error ? [kv('Probe error', ice.error, 'bad')] : [])
+    kv('Javna vrata', String(d.stream.publicPort)),
+    ...(ice.error ? [kv('Napaka pri preverjanju', ice.error, 'bad')] : [])
   );
 
   const pl = el('diag-playlists');
@@ -87,26 +95,51 @@ export async function loadDiagnostics() {
   playlistKv(pl, 'now_playing.m3u', d.station.playlists.nowPlaying);
   playlistKv(pl, 'filler.m3u', d.station.playlists.filler);
   pl.append(
-    kv('Last metadata update (now_playing_track.json)', fmtWhen(d.station.lastMetadataUpdate)),
-    kv('Template says on air', d.station.templateCurrent ? `${d.station.templateCurrent.id} (${d.station.templateCurrent.weekday} ${d.station.templateCurrent.startTime})` : '—'),
-    kv('Downtime window', d.station.downtime ? `${d.station.downtime.start} – ${d.station.downtime.end}` : 'none'),
-    kv('Timezone', d.station.timezone ?? '—')
+    kv('Zadnja posodobitev metapodatkov (now_playing_track.json)', fmtWhen(d.station.lastMetadataUpdate)),
+    kv('Predloga pravi, da je na etru', d.station.templateCurrent ? `${d.station.templateCurrent.id} (${dayLabel(d.station.templateCurrent.weekday)} ${d.station.templateCurrent.startTime})` : '—'),
+    kv('Okno izpada', d.station.downtime ? `${d.station.downtime.start} – ${d.station.downtime.end}` : 'brez'),
+    kv('Časovni pas', d.station.timezone ?? '—')
   );
   if (d.station.nowPlaying?.track?.title) {
-    pl.append(kv('Now playing (real)', `${d.station.nowPlaying.track.artist} — ${d.station.nowPlaying.track.title}`, 'accent'));
+    pl.append(kv('Na etru (resnično)', `${d.station.nowPlaying.track.artist} — ${d.station.nowPlaying.track.title}`, 'accent'));
   } else if (d.station.nowPlaying?.dj) {
-    pl.append(kv('Now playing (real)', `${d.station.nowPlaying.dj} (spoken segment)`, 'accent'));
+    pl.append(kv('Na etru (resnično)', `${d.station.nowPlaying.dj} (govorni segment)`, 'accent'));
   } else {
-    pl.append(kv('Now playing (real)', 'nothing aired yet', 'warn'));
+    pl.append(kv('Na etru (resnično)', 'še ni bilo predvajano', 'warn'));
   }
 
   const rep = el('diag-repeats');
   rep.replaceChildren(
-    kv('Rotation window', `${d.repeats.windowHours} h`),
-    kv('Tracks repeated 2+ times', String(d.repeats.offenders.length), d.repeats.offenders.length ? 'bad' : 'ok')
+    kv('Okno rotacije', `${d.repeats.windowHours} h`),
+    kv('Skladbe, predvajane 2+ krat', String(d.repeats.offenders.length), d.repeats.offenders.length ? 'bad' : 'ok')
   );
   for (const o of d.repeats.offenders.slice(0, 8)) {
-    rep.append(kv(`${o.artist} — ${o.title}`, `${o.count}×, last ${fmtWhen(o.lastPlayedAt)}`, 'bad'));
+    rep.append(kv(`${o.artist} — ${o.title}`, `${o.count}×, nazadnje ${fmtWhen(o.lastPlayedAt)}`, 'bad'));
+  }
+
+  // Duo oddaje: konfiguracija + pripravljenost govornih klipov za danes/jutri.
+  const duo = d.duoShows ?? { enabled: false, shows: [], manifests: [] };
+  const duoEl = el('diag-duo');
+  const duoEmpty = el('diag-duo-empty');
+  if (!duo.shows?.length) {
+    duoEl.replaceChildren();
+    duoEmpty.hidden = false;
+  } else {
+    duoEmpty.hidden = true;
+    duoEl.replaceChildren(kv('Omogočeno', duo.enabled ? 'da' : 'ne', duo.enabled ? 'ok' : 'warn'));
+    for (const s of duo.shows) {
+      duoEl.append(
+        kv(s.title || s.id, `${s.anchor} + ${s.cohost}`),
+        kv('Banter okna', s.banterWindows?.length
+          ? s.banterWindows.map((w) => `${w.atMinutes.map((m) => `:${String(m).padStart(2, '0')}`).join(' in ')} (${w.prompt})`).join(' · ')
+          : 'brez')
+      );
+    }
+    for (const m of duo.manifests ?? []) {
+      duoEl.append(
+        kv(`${m.showId} · ${m.date}`, m.ready ? `pripravljeno — ${m.segments} segmentov` : 'ni še generirano', m.ready ? 'ok' : 'warn')
+      );
+    }
   }
 
   const errors = d.errors ?? [];
@@ -124,7 +157,7 @@ export async function loadDiagnostics() {
   logs.replaceChildren();
   for (const [name, lines] of Object.entries(d.logs ?? {})) {
     const h = document.createElement('h3');
-    h.textContent = `${name} (last ${lines.length} lines)`;
+    h.textContent = `${name} (zadnjih ${lines.length} vrstic)`;
     const pre = document.createElement('pre');
     pre.className = 'log-tail';
     pre.textContent = lines.join('\n');

@@ -33,6 +33,7 @@ import { toLocalISOString } from '../lib/time.js';
 import * as scheduleUtil from '../scheduler/scheduleUtil.js';
 import { loadPersonas } from '../scheduler/promptsUtil.js';
 import { runAutoProducerPipeline, recordAutoPlayedTracks } from '../auto/produce.js';
+import { runDuoProducerPipeline } from '../auto/duoProducer.js';
 import { resolveSpecialTheme, ensureThemedBrief } from '../auto/showCatalog.js';
 
 const log = createLogger('station');
@@ -106,7 +107,14 @@ export async function generateScript({ id, weekday, date, descriptionPath, durat
   const runDir = scheduleUtil.dateDir(weekday, id, date);
 
   try {
-    const { markdown, tracks, debug } = await runAutoProducerPipeline({ id, descriptionText, durationMinutes, date });
+    // Duo shows consume their already-generated clip manifest instead of
+    // rendering a fresh template script. The branch is keyed on the SAME
+    // config.duoShows registry the generator/prewarmer use, so a show can
+    // never silently fall back to ordinary auto content (wrong voices).
+    const isDuo = config.duoShows?.enabled && (config.duoShows?.shows ?? []).some((s) => s.id === id);
+    const { markdown, tracks, debug } = isDuo
+      ? await runDuoProducerPipeline({ id, date, durationMinutes })
+      : await runAutoProducerPipeline({ id, descriptionText, durationMinutes, date });
 
     // Recorded now, at finalization, not on every intermediate lookup or on
     // a failed run -- a script that never finished shouldn't burn down the
@@ -136,11 +144,11 @@ export async function generateScript({ id, weekday, date, descriptionPath, durat
           date,
           descriptionPath: resolvedDescriptionPath,
           durationMinutes,
-          repeatWindowDays: debug.brief.repeatWindowDays,
+          repeatWindowDays: debug.brief?.repeatWindowDays ?? config.duoShows?.shows?.[0]?.repeatWindowDays ?? 7,
           mode: 'auto',
           generatedAt: toLocalISOString(),
           trackCount: tracks.length,
-          validationOk: debug.validation.ok,
+          validationOk: debug.validation?.ok ?? true,
         },
         null,
         2

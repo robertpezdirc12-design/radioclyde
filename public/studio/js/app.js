@@ -27,6 +27,17 @@ const STARTERS = {
 };
 const started = new Set();
 
+// Ozka okna: navigacija je vodoraven drsni trak. Razreda can-left/can-right
+// povesta CSS-u, na kateri strani je še skrita vsebina, da zamegli samo ta
+// rob (glej style.css). Brez tega bi bila povezava na robu videti odrezana.
+function syncNavOverflow() {
+  const list = document.querySelector('.nav-list');
+  if (!list) return;
+  const max = list.scrollWidth - list.clientWidth;
+  list.classList.toggle('can-left', list.scrollLeft > 2);
+  list.classList.toggle('can-right', max > 2 && list.scrollLeft < max - 2);
+}
+
 function currentView() {
   const hash = location.hash.replace('#', '');
   return VIEWS.includes(hash) ? hash : 'on-air';
@@ -37,8 +48,16 @@ function showView(view) {
     document.getElementById(`view-${v}`).hidden = v !== view;
   }
   for (const link of document.querySelectorAll('.nav-list a')) {
-    link.classList.toggle('active', link.dataset.view === view);
+    const isActive = link.dataset.view === view;
+    link.classList.toggle('active', isActive);
+    // Na ozkem zaslonu je navigacija vodoraven drsni trak: brez tega bi
+    // aktivna povezava (npr. Glas helt na koncu seznama) ostala izven
+    // vidnega polja in uporabnik ne bi vedel, kje je.
+    if (isActive) {
+      link.scrollIntoView({ block: 'nearest', inline: 'center' });
+    }
   }
+  syncNavOverflow();
   // Each view's starter fetches its own data on first activation -- On Air
   // additionally sets up its own polling interval, matching the public
   // site's page's existing pattern (public/app.js).
@@ -55,6 +74,16 @@ function showView(view) {
 
 window.addEventListener('hashchange', () => showView(currentView()));
 showView(currentView());
+
+// Trak se lahko drsi tudi z dotikom/miško, ne le ob menjavi pogleda -- takrat
+// je treba zamah roba osvežiti sproti. Poslušalec se veže enkrat.
+{
+  const navList = document.querySelector('.nav-list');
+  if (navList) {
+    navList.addEventListener('scroll', syncNavOverflow, { passive: true });
+    window.addEventListener('resize', syncNavOverflow);
+  }
+}
 
 // Prikaži aktivno vlogo. Strežnik je edini vir resnice -- to je samo
 // berljiv namig, ne varnostna meja. Vloge brez dostopa do diagnostike ali

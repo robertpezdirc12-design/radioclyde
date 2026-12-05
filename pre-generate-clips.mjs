@@ -8,6 +8,7 @@
 // with per-persona overrides. A missing voice fails with an actionable
 // error instead of silently falling back to another voice.
 // Output: data/pre-generated/<track_slug>_intro.wav and _recap.wav
+//         data/pre-generated/duo_<show>_<date>_<slot>.wav (duo-host shows)
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
@@ -17,6 +18,8 @@ import { config } from './src/config/index.js';
 import { synthesizePiper } from './src/auto/piperVoice.js';
 import { renderSlot, stationName } from './src/auto/templates.js';
 import { currentLocalDateString } from './src/director/weather.js';
+import { generateDuoShowClips } from './src/auto/duoShowGenerator.js';
+import { duoNewsSummary, duoWeatherSummary, duoTrafficSummary } from './src/auto/duoContext.js';
 
 const execFileAsync = promisify(execFile);
 const OUT_DIR = path.resolve(config.dataDir, 'pre-generated');
@@ -146,3 +149,30 @@ for (const clip of generalClips) {
 
 console.log(`\nTotal generated: ${count} clips`);
 console.log(`Output directory: ${OUT_DIR}`);
+
+// --- Duo-host show clips (Val 35) ---
+if (config.duoShows?.enabled && config.duoShows?.shows?.length) {
+  console.log('\n=== Duo-host show clips ===');
+  for (const show of config.duoShows.shows) {
+    console.log(`Generating clips for: ${show.title} (${show.id})`);
+    try {
+      const res = await generateDuoShowClips({
+        show,
+        // Real feeds with honest fallbacks -- see auto/duoContext.js.
+        // Music-link templates are track-agnostic: the actual track is chosen
+        // at direct time, so naming one here would lie on air.
+        getNextTrack: async () => ({ artist: '', title: '' }),
+        getNews: duoNewsSummary,
+        getTraffic: duoTrafficSummary,
+        getWeather: duoWeatherSummary,
+        outputDir: OUT_DIR,
+      });
+      console.log(`  Generated: ${res.generated.length}, Errors: ${res.errors.length}`);
+      for (const g of res.generated) console.log('   ✓', g.file);
+      for (const e of res.errors) console.error('   ✗', e.slot.type, e.reason);
+      count += res.generated.length;
+    } catch (err) {
+      console.error(`  Failed to generate clips for ${show.id}:`, err.message);
+    }
+  }
+}

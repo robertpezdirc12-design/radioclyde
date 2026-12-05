@@ -1,12 +1,26 @@
 {
   "station": {
-    "name": "Sample Radio Station",
+    "name": "Radio Markec",
     "jingle": "jingles/on_air.mp3",
     "filler": {
-      "excludeKeywords": ["christmas", "santa", "xmas", "holiday", "soundtrack", "_HeavyRock"]
+      "excludeKeywords": [
+        "christmas",
+        "santa",
+        "xmas",
+        "holiday",
+        "soundtrack",
+        "_HeavyRock"
+      ]
     },
     "neverPlay": {
-      "keywords": ["christmas", "santa", "xmas", "holiday", "soundtrack", "_HeavyRock"],
+      "keywords": [
+        "christmas",
+        "santa",
+        "xmas",
+        "holiday",
+        "soundtrack",
+        "_HeavyRock"
+      ],
       "artists": []
     }
   },
@@ -16,6 +30,12 @@
   },
   "schedule": {
     "monday,tuesday,wednesday,thursday,friday,saturday,sunday": [
+      {
+        "id": "jutranji-mikrofon",
+        "startTime": "06:00",
+        "durationMinutes": 120,
+        "description": "show-descriptions/jutranji-mikrofon.md"
+      },
       {
         "id": "proclaimers",
         "startTime": "08:00",

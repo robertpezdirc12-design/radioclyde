@@ -19,7 +19,7 @@ const skipButton = document.getElementById('skip-button');
 const forceNextButton = document.getElementById('force-next-button');
 const actionMessageEl = document.getElementById('on-air-action-message');
 
-const WEEKDAY_ABBR = { sunday: 'Sun', monday: 'Mon', tuesday: 'Tue', wednesday: 'Wed', thursday: 'Thu', friday: 'Fri', saturday: 'Sat' };
+const WEEKDAY_ABBR = { sunday: 'ned', monday: 'pon', tuesday: 'tor', wednesday: 'sre', thursday: 'čet', friday: 'pet', saturday: 'sob' };
 
 let currentTrackTiming = null;
 let pollTimer = null;
@@ -61,7 +61,7 @@ async function fetchOnAir() {
     showEl.textContent = data.show ? `${data.show.name}${data.show.host ? ` — ${data.show.host}` : ''}` : '';
 
     if (data.dj) {
-      titleEl.textContent = `🎙 ${data.dj} talking`;
+      titleEl.textContent = `🎙 ${data.dj} govori`;
       artistEl.textContent = '';
       artEl.hidden = true;
       currentTrackTiming = null;
@@ -116,10 +116,10 @@ async function fetchOnAir() {
 
 skipButton.addEventListener('click', async () => {
   skipButton.disabled = true;
-  setActionMessage('Skipping...');
+  setActionMessage('Preskakujem …');
   try {
     await api('/api/on-air/skip', { method: 'POST' });
-    setActionMessage('Skipped.');
+    setActionMessage('Preskočeno.');
   } catch (err) {
     setActionMessage(err.message, true);
   }
@@ -128,10 +128,10 @@ skipButton.addEventListener('click', async () => {
 
 forceNextButton.addEventListener('click', async () => {
   forceNextButton.disabled = true;
-  setActionMessage('Forcing next show...');
+  setActionMessage('Preklapljam na naslednjo oddajo …');
   try {
     await api('/api/on-air/force-next', { method: 'POST' });
-    setActionMessage('Moved to next show.');
+    setActionMessage('Preklopljeno na naslednjo oddajo.');
     fetchOnAir();
   } catch (err) {
     setActionMessage(err.message, true);
